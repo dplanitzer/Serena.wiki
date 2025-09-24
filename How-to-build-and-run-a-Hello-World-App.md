@@ -24,22 +24,37 @@ Next create a folder on your disk for this little app project and place the foll
 
 ```
 #include <stdio.h>
+#include <dispatch.h>
+#include <sys/timespec.h>
+
+static void OnRepeating(void* _Nullable ign)
+{
+   printf("Hello World!\n");
+}
 
 int main(int argc, char* argv[])
 {
-   printf("Hello World!\n");
+   struct timespec time_delay;
+   timespec_from_sec(&time_delay, 1);
+   
+   dispatch_repeating(dispatch_main_queue(), 0, &TIMESPEC_ZERO, &time_delay, (dispatch_async_func_t)OnRepeating, NULL);
+   dispatch_run_main_queue();
+   
+   /* NOT REACHED */
    return 0;
 }
 ```
+
+This little application sets up a main dispatch queue and installs a repeating timer that will print the text `Hello World!` once per second to the console. A main dispatch queue is a serial dispatch queue which means that all work that you schedule on the queue is executed in a serialized fashion. Meaning, each scheduled piece of work is executed one after the other and work will never execute in parallel. The main dispatch queue is a convenience dispatch queue which takes control and ownership of the main virtual processor in a process. This is why the code after the `not reached` comment will never execute.
 
 ## Build the App
 
 Run the next two command lines to compiler hello.c and to link it with the Serena OS standard C library. The result is a Serena OS executable called `hello`.
 
 ```
-& $Env:VBCC/bin/vc +$Env:VC_CONFIG -c -c99 -cpp-comments -cpu=68020 -O3 -size -D__SERENA__ -I"$Env:SERENA/Library/libc/Headers" hello.c
+& $Env:VBCC/bin/vc +$Env:VC_CONFIG -c -c99 -cpp-comments -cpu=68020 -O3 -size -D__SERENA__ -I"$Env:SERENA/Library/libc/Headers" -I"$Env:SERENA/Library/libdispatch/Headers" hello.c
 
-& $Env:VBCC/bin/vlink -bataritos -T "$Env:SERENA/Tools/user_linker.script" -s -L"$Env:SERENA_LIBS/libc/" -lc -o hello "$Env:SERENA_LIBS/libc/_cstart.o" hello.o
+& $Env:VBCC/bin/vlink -bataritos -T "$Env:SERENA/Tools/user_linker.script" -s -L"$Env:SERENA_LIBS/libc/" -L"$Env:SERENA_LIBS/libdispatch/" -lc -ldispatch -o hello "$Env:SERENA_LIBS/libc/_cstart.o" hello.o
 ```
 
 ## Create a ADF Disk Image
