@@ -22,3 +22,9 @@ So for example, virtual processors in the realtime class receive preferential tr
 An application may use the `vcpu` functions of the C library to acquire, work with and relinquish virtual processors. However working with virtual processors this way is generically discouraged because it means that an application has to take care of a lot of low level details.
 
 Instead applications should use the dispatch queue APIs defined in the `libdispatch` library. Dispatch queues take care of a lot of the details of virtual processor management and most importantly they automatically and transparently acquire and relinquish virtual processors as needed. This enables application developers to focus on the high level details of concurrency and scheduling work.
+
+## Virtual Processor Groups
+
+Every virtual processor belongs to a virtual processor group and each group is identified by a unique id. This id is unique with respect to the process that hosts the virtual processor group.
+
+A virtual processor group can be used as the target of a signal. You can send a signal to a virtual processor group and the kernel will intelligently select a virtual processor from that group to run and to handle the signal.
