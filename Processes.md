@@ -10,6 +10,12 @@ Every process manages a set of resources:
 
 Processes automatically track their resources: all memory and virtual processors that have been allocated to a process and all open I/O channels are automatically closed and freed when the process is terminated.
 
+## Process Hierarchy
+
+Processes are organized in a tree. A process creates a child process with the help of the process spawn API. A significant difference between Serena OS and POSIX systems is that child processes do not inherit the I/O channels of their parent process. A parent process has to explicitly declare which I/O channels a child process should inherit when it creates them.
+
+The root of the process tree is the kernel processed named kerneld. This is the only process in the system that has all privileges available to it. The kerneld process spawns the systemd process which is a service process that is responsible for spawning and monitoring global services that should be available to all logged in users. One kind of process that systemd spawns is the login process. The login process is responsible for presenting the login user interface and logging in a user. It spawns a shell when a user logs in. The user can then use the shell to start whatever application they want to use.
+
 ## Process Groups and Sessions
 
 Each process has a unique id. This is a globally unique id that is used for example to identify a process for purposes of sending it a signal. Every process either belongs to a process group and a session or it is a process group or session leader.
