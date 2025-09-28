@@ -13,7 +13,7 @@ $Env:SERENA="C:\Users\you\Developer\Serena\"
 
 $Env:SERENA_TOOLS="$Env:SERENA/build/tools"
 
-$Env:SERENA_LIBS="$Env:SERENA/build/objs/Library"
+$Env:SERENA_LIBS="$Env:SERENA/build/product/serena-sdk/lib"
 
 $Env:VC_CONFIG="$Env:SERENA/Tools/vc_windows_host.config"
 // for Linux/macOS systems: $Env:VC_CONFIG="$Env:SERENA/Tools/vc_posix_host.config"
@@ -54,7 +54,7 @@ Run the next two command lines to compiler hello.c and to link it with the Seren
 ```
 & $Env:VBCC/bin/vc +$Env:VC_CONFIG -c -c99 -cpp-comments -cpu=68020 -O3 -size -D__SERENA__ -I"$Env:SERENA/Library/libc/Headers" -I"$Env:SERENA/Library/libdispatch/Headers" hello.c
 
-& $Env:VBCC/bin/vlink -bataritos -T "$Env:SERENA/Tools/user_linker.script" -s -L"$Env:SERENA_LIBS/libc/" -L"$Env:SERENA_LIBS/libdispatch/" -lc -ldispatch -o hello "$Env:SERENA_LIBS/libc/_cstart.o" hello.o
+& $Env:VBCC/bin/vlink -bataritos -T "$Env:SERENA/Tools/user_linker.script" -s -L"$Env:SERENA_LIBS" -lc -ldispatch -o hello "$Env:SERENA_LIBS/_cstart.o" hello.o
 ```
 
 ## Create a ADF Disk Image
