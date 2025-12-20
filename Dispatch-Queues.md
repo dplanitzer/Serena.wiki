@@ -21,7 +21,7 @@ It is generically a good idea to initialize the dispatch attributes for your new
 
 If instead of a serial dispatch queue, you want to create a concurrent dispatch queue with a certain amount of concurrency then you would use the following code instead:
 ```
-dispatch_attr_t attr = DISPATCH_ATTR_INIT_CONCURRENT_UTILITY(4);    
+dispatch_attr_t attr = DISPATCH_ATTR_INIT_ELASTIC_CONCURRENT_UTILITY(4);    
 dispatch_t dq = dispatch_create(&attr);
 ```
 This sample code creates a concurrent dispatch queue with a maximum concurrency of 4 and a minimum concurrency of 1. This means that the queue will always hold on to at least one virtual processor and it will acquire and use up to 4 virtual processors when needed.
@@ -43,7 +43,7 @@ static void OnAsync(void* _Nonnull ign)
 
 dispatch_async(dq, (dispatch_async_func_t)OnAsync, NULL);
 ```
-The dispatch queue `dq` will execute the function `OnAsync` asynchronously as soon as possible. Here 'executing asynchronously' means that the `dispatch_async` function call will potentially return before the `OnAsync` function has had a chance to run.
+The dispatch queue `dq` will execute the function `OnAsync` asynchronously as soon as possible. Here 'executing asynchronously' means that the `dispatch_async()` function call will potentially return before the `OnAsync` function has had a chance to run.
 
 Sometimes you want to invoke a function on a dispatch queue and wait for the function call to complete. You can achieve this with the following kind of code:
 ```
@@ -54,7 +54,7 @@ static void OnSync(void* _Nonnull ign)
 
 dispatch_sync(dq, (dispatch_async_func_t)OnSync, NULL);
 ```
-The `dispatch_sync` function schedules the execution of the `OnSync` function and it blocks its caller until the `OnSync` function has finished executing.
+The `dispatch_sync()` function schedules the execution of the `OnSync` function and it blocks its caller until the `OnSync` function has finished executing.
 
 ## One-Shot and Repeating Timers
 
@@ -84,9 +84,9 @@ You would use the `TIMER_ABSTIME` flag to specify an absolute timeout value.
 
 A dispatch queue allows you to easily monitor a signal. You schedule a signal monitor with a signal handler function and the dispatch queue will then automatically monitor the signal and invoke your signal handler when the signal is sent to the dispatch queue.
 
-Every dispatch queue manages a virtual processor group. Each virtual processor group in a process is identified by a virtual processor group id. You can use the `dispatch_signal_target` function to get the virtual processor group id of a dispatch queue. Pass this id to the system component from which you want to receive a signal when an interesting state change occurs.
+Every dispatch queue manages a virtual processor group. Each virtual processor group in a process is identified by a virtual processor group id. You can use the `dispatch_signal_target()` function to get the virtual processor group id of a dispatch queue. Pass this id to the system component from which you want to receive a signal when an interesting state change occurs.
 
-You use the `dispatch_alloc_signal` API to allocate some signal or reserve a specific signal which should be used in the context of a dispatch queue. You use the `dispatch_free_signal` API to inform the dispatch queue that the signal is no longer needed.
+You use the `dispatch_alloc_signal()` API to allocate some signal or reserve a specific signal which should be used in the context of a dispatch queue. You use the `dispatch_free_signal` API to inform the dispatch queue that the signal is no longer needed.
 
 The following sample code shows how to allocate a signal and how to set up a signal monitor for this signal:
 ```
@@ -101,19 +101,19 @@ dispatch_item_t item = calloc(1, sizeof(struct dispatch_item));
 item.func = (dispatch_item_func_t)OnSignal;
 item.retireFunc = (dispatch_retire_func_t)free;
 
-dispatch_signal_monitor(dq, signo, item);
+dispatch_item_on_signal(dq, signo, item);
 ```
-The signal monitor will stay in affect until it is cancelled. You can send a signal to a dispatch queue by taking advantage of the `dispatch_send_signal` convenience function.
+The signal monitor will stay in affect until it is cancelled. You can send a signal to a dispatch queue by taking advantage of the `dispatch_send_signal()` convenience function.
 
 ## Canceling Work Items, Timers and Signal Monitors
 
-Work items and one-shot timers stay active until after they have finished execution and repeating timers and signal monitors stay active until they are explicitly cancelled. You can cancel any kind of item by calling the `dispatch_cancel_item` function and specifying the work item or the `dispatch_cancel` function and specifying the item function. You can also cancel an item from inside the item function by calling the `dispatch_cancel_current_item` function. This is especially useful for repeating timers and signal monitors.
+Work items and one-shot timers stay active until after they have finished execution and repeating timers and signal monitors stay active until they are explicitly cancelled. You can cancel any kind of item by calling the `dispatch_cancel_item()` function and specifying the work item or the `dispatch_cancel()` function and specifying the item function. You can also cancel an item from inside the item function by calling the `dispatch_cancel_current_item()` function. This is especially useful for repeating timers and signal monitors.
 
 Note that canceling is cooperative: this means that the cancel function will unschedule a schedule item, but it will not unblock the item function if the item function is currently sitting in a blocking system call.
 
 ## Working with a Main Dispatch Queue
 
-You can get a handle to the main dispatch queue of an application any time by calling the `dispatch_main_queue` function. Use this function to get the main dispatch queue so that you can schedule work items, timers and signal monitors on it. Once at least one work item, timer or signal monitor has been scheduled, you should invoke the `dispatch_run_main_queue` function from the main virtual processor of the application to kick off the main dispatch queue. Note that this function will never return - you have to call `exit` from one of the scheduled functions to terminate the application.
+You can get a handle to the main dispatch queue of an application any time by calling the `dispatch_main_queue()` function. Use this function to get the main dispatch queue so that you can schedule work items, timers and signal monitors on it. Once at least one work item, timer or signal monitor has been scheduled, you should invoke the `dispatch_run_main_queue()` function from the main virtual processor of the application to kick off the main dispatch queue. Note that this function will never return - you have to call `exit` from one of the scheduled functions to terminate the application.
 
 The following sample code shows how to get a main dispatch queue going:
 ```
@@ -132,10 +132,10 @@ int main(int argc, char *argv[])
    return 0;
 }
 ```
-The `main` function first schedules a repeating timer for a game loop on the main dispatch queue. Next it invokes the `dispatch_run_main_queue` function to start the dispatch queue running. This function will never return.
+The `main` function first schedules a repeating timer for a game loop on the main dispatch queue. Next it invokes the `dispatch_run_main_queue()` function to start the dispatch queue running. This function will never return.
 
 ## Terminating a Dispatch Queue
 
-Terminating and freeing a dispatch queue is a multi-step process. The first step is to invoke the `dispatch_terminate` function. This function initiates the termination process on a dispatch queue and it stops the dispatch queue from accepting new work. Note however that already scheduled work and currently executing work is allowed to finish its execution. You use the `dispatch_await_termination` function next to wait for the dispatch queue to be finished with its termination work. This function blocks its caller until all still executing work items are done and the queue has reached a resting state.
+Terminating and freeing a dispatch queue is a multi-step process. The first step is to invoke the `dispatch_terminate()` function. This function initiates the termination process on a dispatch queue and it stops the dispatch queue from accepting new work. You should pass the `DISPATCH_TERMINATE_AWAIT_ALL` flag to ensure that this function will block the caller until all still executing work items are finished.
 
-Finally you call the `dispatch_destroy` function to free all resources occupied by the dispatch queue. Note that you can not terminate and destroy a main dispatch queue. Once created, a main dispatch queue continues to live as long as its hosting process continues to live.
+Finally you call the `dispatch_destroy()` function to free all resources occupied by the dispatch queue. Note that you can not terminate and destroy a main dispatch queue. Once created, a main dispatch queue continues to live as long as its hosting process continues to live.
