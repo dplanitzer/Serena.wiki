@@ -23,6 +23,6 @@ First open a Developer Command Prompt in Windows Terminal and then cd into the `
 
 ## Building the Operating System
 
-Open the Serena project folder in Visual Studio Code and select `Build All` from the `Run Build Task...` menu. This will build the kernel, user space libraries and tools. The output of the build script is a `Serena.rom` file which contains the kernel plus a `boot_disk.adf` file which is a disk image file of the OS boot disk. Both files are placed inside the `Serena/product/Kernel/` folder.
+Open the Serena project folder in Visual Studio Code and select `Build All` from the `Run Build Task...` menu. This will build the kernel, user space libraries and tools. The output of the build script is a `Serena.rom` file which contains the kernel plus a `boot_disk.adf` file which is a disk image file of the OS boot disk. Both files are placed inside the `Serena/product/` folder.
 
 The build script creates a `build` folder inside the Serena project folder. All object files are placed inside the build folder. You can delete this folder and it will be automatically re-created the next time you re-build the project.
