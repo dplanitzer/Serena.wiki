@@ -1,6 +1,6 @@
 This page describes how to build the Serena OS build tools, the ROM and the boot disk. Note that you should build the Serena OS built tools first because they are needed to build the ROM and OS boot disk.
 
-## Prerequisites
+## Development Environment Setup
 
 First you need to set up a development environment that is suitable for building the Serena OS specific build tools, making the ROM and boot disk image files. The instructions below are for Windows but they should work pretty much the same on Linux and macOS.
 
