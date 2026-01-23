@@ -47,7 +47,7 @@ int main(int argc, char* argv[])
 
 This little application sets up a main dispatch queue and installs a repeating timer that will print the text `Hello World!` once per second to the console. A main dispatch queue is a serial dispatch queue which means that all work that you schedule on the queue is executed in a serialized fashion. Meaning, each scheduled piece of work is executed one after the other and work will never execute in parallel. The main dispatch queue is a convenience dispatch queue which takes control and ownership of the main virtual processor in a process. This is why the code after the `not reached` comment will never execute.
 
-## Build the App
+## Building the App
 
 Run the next two command lines to compiler hello.c and to link it with the Serena OS standard C library. The result is a Serena OS executable called `hello`.
 
@@ -57,7 +57,7 @@ Run the next two command lines to compiler hello.c and to link it with the Seren
 & $Env:VBCC/bin/vlink -bataritos -T "$Env:SERENA/dev/etc/app.ld" -s -L"$Env:SERENA_LIBS" -lc -ldispatch -o hello "$Env:SERENA_LIBS/_cstart.o" hello.o
 ```
 
-## Create a ADF Disk Image
+## Creating an ADF Disk Image
 
 The next step is to create an ADF disk image and to copy the app to the disk image. We'll use the `diskimage` tool that is part of the Serena OS build tools to execute these steps.
 
