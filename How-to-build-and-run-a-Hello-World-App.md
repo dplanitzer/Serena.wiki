@@ -25,7 +25,7 @@ Next create a folder on your disk for this little app project and place the foll
 ```
 #include <stdio.h>
 #include <dispatch.h>
-#include <sys/timespec.h>
+#include <ext/timespec.h>
 
 static void OnRepeating(void* _Nullable ign)
 {
