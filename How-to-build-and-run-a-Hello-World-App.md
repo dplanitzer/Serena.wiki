@@ -9,14 +9,14 @@ First you need to set up a few environment variables to make it easier to build 
 ```
 $Env:VBCC="C:\Program Files\vbcc_bin_win64\"
 
-$Env:SERENA="C:\Users\you\Developer\Serena\"
+$Env:SERENA="C:\Users\__you__\Developer\Serena\"
 
-$Env:SERENA_TOOLS="$Env:SERENA/build/tools"
+$Env:SERENA_TOOLS="$Env:SERENA/build/host"
 
-$Env:SERENA_LIBS="$Env:SERENA/build/product/serena-sdk/lib"
+$Env:SERENA_LIBS="$Env:SERENA/build/product/lib"
 
-$Env:VC_CONFIG="$Env:SERENA/Tools/vc_windows_host.config"
-// for Linux/macOS systems: $Env:VC_CONFIG="$Env:SERENA/Tools/vc_posix_host.config"
+$Env:VC_CONFIG="$Env:SERENA/dev/etc/m68k-app-windows.vcfg"
+// for Linux/macOS systems: $Env:VC_CONFIG="$Env:SERENA/dev/etc/m68k-app-posix.vcfg"
 
 ```
 
@@ -52,9 +52,9 @@ This little application sets up a main dispatch queue and installs a repeating t
 Run the next two command lines to compiler hello.c and to link it with the Serena OS standard C library. The result is a Serena OS executable called `hello`.
 
 ```
-& $Env:VBCC/bin/vc +$Env:VC_CONFIG -c -c99 -cpp-comments -cpu=68020 -O3 -size -D__SERENA__ -I"$Env:SERENA/Library/libc/Headers" -I"$Env:SERENA/Library/libdispatch/Headers" hello.c
+& $Env:VBCC/bin/vc +$Env:VC_CONFIG -c -c99 -cpp-comments -O3 -size -I"$Env:SERENA/user/lib/libc/h" -I"$Env:SERENA/user/lib/libdispatch/h" hello.c
 
-& $Env:VBCC/bin/vlink -bataritos -T "$Env:SERENA/Tools/user_linker.script" -s -L"$Env:SERENA_LIBS" -lc -ldispatch -o hello "$Env:SERENA_LIBS/_cstart.o" hello.o
+& $Env:VBCC/bin/vlink -bataritos -T "$Env:SERENA/dev/etc/app.ld" -s -L"$Env:SERENA_LIBS" -lc -ldispatch -o hello "$Env:SERENA_LIBS/_cstart.o" hello.o
 ```
 
 ## Create a ADF Disk Image
