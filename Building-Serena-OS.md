@@ -1,10 +1,25 @@
 This page describes how to build the Serena OS build tools, the ROM and the boot disk. Note that you should build the Serena OS built tools first because they are needed to build the ROM and OS boot disk.
 
+## Prerequisites
+
+First you need to set up a development environment that is suitable for building the Serena OS specific build tools, making the ROM and boot disk image files. The instructions below are for Windows but they should work pretty much the same on Linux and macOS.
+
+You should install an Amiga computer emulator emulator first. A good choice for Windows is WinUAE which you can download from [https://www.winuae.net/download](https://www.winuae.net/download). Download the WinUAE installer and run it. This will place the emulator inside the 'Program Files' directory on your boot drive.
+
+Next download and install the VBCC compiler and assembler tool set needed to build the operating system. You can find the VBCC project homepage at [http://www.compilers.de/vbcc.html](http://www.compilers.de/vbcc.html). The download page for the tool set can be found at [http://sun.hasenbraten.de/vbcc](http://sun.hasenbraten.de/vbcc). The version that I'm using for my development and that I know works correctly on Windows 11 is 0.9h.
+
+Add an environment variable with the name `VBCC` to your Windows user account. This environment variable should point to the VBCC folder on your disk. Also update the `PATH` variable such that it includes a reference to the `bin` folder that you can find inside the VBCC directory.
+
+Note that you need to have Microsoft Visual Studio and command line tools installed because the Microsoft C compiler is needed to build the Serena OS build tools on Windows.
+
+Finally install GNU make for Windows and make sure that it is also in your `PATH` environment variable. A straight-forward way to do this is by executing the following winget command in a shell window: `winget install GnuWin32.Make`.
+
+
 ## Building the Build Tools
 
 You only need to execute this step once. The purpose of this step is to build a couple of tools that are needed to build the kernel and user space libraries. You can find documentation for these tools [here](https://github.com/dplanitzer/Serena/tree/main/Tools/README.md).
 
-First open a Developer Command Prompt in Windows Terminal and then cd into the `Serena/Tools` folder. Type `make` and hit return. This will build all required tools and place them inside a `Serena/build/tools` folder. The tools will be retained in this location even if you do a full clean of the OS project.
+First open a Developer Command Prompt in Windows Terminal and then cd into the `Serena/dev` folder. Type `make` and hit return. This will build all required tools and place them inside a `Serena/build/host` folder. The tools will be retained in this location even if you do a full clean of the OS project.
 
 ## Building the Operating System
 
