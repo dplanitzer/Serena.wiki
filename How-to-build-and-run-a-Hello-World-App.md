@@ -23,29 +23,42 @@ $Env:VC_CONFIG="$Env:SERENA/dev/etc/m68k-app-windows.vcfg"
 Next create a folder on your disk for this little app project and place the following code in a file called `hello.c` inside the project folder.
 
 ```
-#include <stdio.h>
 #include <dispatch.h>
-#include <ext/timespec.h>
+#include <stdio.h>
+#include <stdlib.h>
 
-static void OnRepeating(void* _Nullable ign)
+
+static const char* gText = "Hello Dispatch!\n";
+static int gIndex;
+
+static void print_loop(void* _Nullable ignore)
 {
-   printf("Hello World!\n");
+    putc(gText[gIndex++], stdout);
+    fflush(stdout);
+
+    if (gText[gIndex] == '\0') {
+        dispatch_cancel_item(dispatch_main_queue(), dispatch_current_item());
+        exit(0);
+    }
 }
 
-int main(int argc, char* argv[])
+
+int main(int argc, char *argv[])
 {
-   struct timespec time_delay;
-   timespec_from_sec(&time_delay, 1);
-   
-   dispatch_repeating(dispatch_main_queue(), 0, &TIMESPEC_ZERO, &time_delay, (dispatch_async_func_t)OnRepeating, NULL);
-   dispatch_run_main_queue();
-   
-   /* NOT REACHED */
-   return 0;
+    struct timespec per_char_delay;
+
+    timespec_from_ms(&per_char_delay, 200);
+    gIndex = 0;
+
+    dispatch_repeating(dispatch_main_queue(), 0, &TIMESPEC_ZERO, &per_char_delay, (dispatch_async_func_t)print_loop, NULL);
+    dispatch_run_main_queue();
+    
+    /* NOT REACHED */
+    return 0;
 }
 ```
 
-This little application sets up a main dispatch queue and installs a repeating timer that will print the text `Hello World!` once per second to the console. A main dispatch queue is a serial dispatch queue which means that all work that you schedule on the queue is executed in a serialized fashion. Meaning, each scheduled piece of work is executed one after the other and work will never execute in parallel. The main dispatch queue is a convenience dispatch queue which takes control and ownership of the main virtual processor in a process. This is why the code after the `not reached` comment will never execute.
+This little application sets up a main dispatch queue and installs a repeating timer that will print the text `Hello Dispatch!` letter by letter to the console. A main dispatch queue is a serial dispatch queue which means that all work that you schedule on the queue is executed in a serialized fashion. Meaning, each scheduled piece of work is executed one after the other and work will never execute in parallel. The main dispatch queue is a convenience dispatch queue which takes control and ownership of the main virtual processor in a process. This is why the code after the `not reached` comment will never execute.
 
 ## Building the App
 
