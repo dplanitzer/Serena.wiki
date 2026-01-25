@@ -111,9 +111,9 @@ Work items and one-shot timers stay active until after they have finished execut
 
 Note that canceling is cooperative: this means that the cancel function will unschedule a schedule item, but it will not unblock the item function if the item function is currently sitting in a blocking system call.
 
-## Working with a Main Dispatch Queue
+## Working with the Main Dispatch Queue
 
-You can get a handle to the main dispatch queue of an application any time by calling the `dispatch_main_queue()` function. Use this function to get the main dispatch queue so that you can schedule work items, timers and signal monitors on it. Once at least one work item, timer or signal monitor has been scheduled, you should invoke the `dispatch_run_main_queue()` function from the main virtual processor of the application to kick off the main dispatch queue. Note that this function will never return - you have to call `exit` from one of the scheduled functions to terminate the application.
+The main dispatch queue is a serial queue which is bound to the main virtual processor of the application. There is only a single instance of this dispatcher and it is created on-demand. You get a handle to the main dispatch queue by calling the `dispatch_main_queue()` function. Use this function to get the main dispatch queue so that you can schedule work items, timers and signal monitors on it. Once at least one work item, timer or signal monitor has been scheduled, you should invoke the `dispatch_run_main_queue()` function from the main virtual processor of the application to kick off the main dispatch queue. Note that this function will never return - you have to call `exit` from one of the scheduled functions to terminate the application.
 
 The following sample code shows how to get a main dispatch queue going:
 ```
