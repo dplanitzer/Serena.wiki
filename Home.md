@@ -9,3 +9,9 @@ The kernel features a strong object-oriented design in terms of it's internal im
 The Serena OS API is inspired by the POSIX API. Inspired - because it is not a design goal of Serena OS to be an exact POSIX implementation. It will adopt POSIX concepts and APIs wherever it makes sense for Serena OS to simplify porting of existing software and as long as they do not conflict with Serena OS design goals.
 
 Serena comes with the SerenaFS filesystem which supports POSIX style permissions and user and group ownership information.
+
+Here is a list of quick links to topics that may be of interest to you to get going with the OS, SDK and how to write and build your own apps for Serena OS:
+
+* [Building](https://github.com/dplanitzer/Serena/wiki/Building-Serena-OS-and-SDK) the OS and SDK
+* Working with the [Serena Shell](https://github.com/dplanitzer/Serena/wiki/The-Serena-Shell)
+* Using the [SDK](https://github.com/dplanitzer/Serena/wiki/Using-the-SDK-to-Develop-Apps-for-Serena-OS) to build and app for Serena OS
