@@ -23,6 +23,14 @@ First open a Developer Command Prompt in Windows Terminal and then cd into the `
 
 ## Building the Operating System
 
-Open the Serena project folder in Visual Studio Code and select `Build All` from the `Run Build Task...` menu. This will build the kernel, user space libraries and tools. The output of the build script is a `Serena.rom` file which contains the kernel plus a `boot_disk.adf` file which is a disk image file of the OS boot disk. Both files are placed inside the `Serena/product/` folder.
+Open the Serena workspace in Visual Studio Code and select `Build All` from the `Run Build Task...` menu. This will build the kernel, user space libraries and tools. The output of the build script is a `Serena.rom` file which contains the kernel plus a `boot_disk.adf` file which is a disk image file of the OS boot disk. Both files are placed inside the `Serena/product/` folder.
 
 The build script creates a `build` folder inside the Serena project folder. All object files are placed inside the build folder. You can delete this folder and it will be automatically re-created the next time you re-build the project.
+
+## Building the SDK
+
+The SDK is used to develop software for Serena OS. The SDK comes with all the necessary C header files, libraries and tools to create an ADF disk image, static libraries and keymaps. The SDK is set up for cross-platform development. This means that you write Serena apps on a host system like e.g. Windows and you then use the VBCC compiler tool chain and the Serena SDK to create a ADF disk image with an executable suitable for mounting and running under Serena OS on the Amiga hardware or an emulator.
+
+You can find the documentation for the SDK tools [here](https://github.com/dplanitzer/Serena/tree/main/dev). The documentation for the VBCC compiler is available [here](http://phoenix.owl.de/vbcc/docs/vbcc.pdf), for the assembler [here](http://phoenix.owl.de/vbcc/docs/vasm.pdf) and finally for the linker [here](http://phoenix.owl.de/vbcc/docs/vlink.pdf).
+
+To build the SDK open the Serena workspace in Visual Studio Code and then select `Build SDK` from the `Run Build Task...` menu. This will place a `serena-sdk` folder inside the `build/product` folder which is set up for cross platform development from your host system to Serena OS. You can clean just the SDK project by selecting the `Clean SDK` option from the `Run Build Task...` menu. 
