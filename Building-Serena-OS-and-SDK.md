@@ -33,4 +33,8 @@ The SDK is used to develop software for Serena OS. The SDK comes with all the ne
 
 You can find the documentation for the SDK tools [here](https://github.com/dplanitzer/Serena/tree/main/dev). The documentation for the VBCC compiler is available [here](http://phoenix.owl.de/vbcc/docs/vbcc.pdf), for the assembler [here](http://phoenix.owl.de/vbcc/docs/vasm.pdf) and finally for the linker [here](http://phoenix.owl.de/vbcc/docs/vlink.pdf).
 
-To build the SDK open the Serena workspace in Visual Studio Code and then select `Build SDK` from the `Run Build Task...` menu. This will place a `serena-sdk` folder inside the `build/product` folder which is set up for cross platform development from your host system to Serena OS. You can clean just the SDK project by selecting the `Clean SDK` option from the `Run Build Task...` menu. 
+To build the SDK open the Serena workspace in Visual Studio Code and then select `Build SDK` from the `Run Build Task...` menu. This will place a `serena-sdk` folder inside the `build/product` folder which is set up for cross platform development from your host system to Serena OS. You can clean just the SDK project by selecting the `Clean SDK` option from the `Run Build Task...` menu.
+
+## Next Steps
+
+[This article](https://github.com/dplanitzer/Serena/wiki/Running-Serena-OS) describes how to run the OS in an Amiga emulator or on real hardware. And [this article](https://github.com/dplanitzer/Serena/wiki/Using-the-SDK-to-Develop-Apps-for-Serena-OS) gives an overview of the SDK and how you can use it to build your own apps for Serena OS and run them.
