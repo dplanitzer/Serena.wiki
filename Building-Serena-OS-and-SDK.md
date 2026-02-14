@@ -35,6 +35,15 @@ You can find the documentation for the SDK tools [here](https://github.com/dplan
 
 To build the SDK open the Serena workspace in Visual Studio Code and then select `Build SDK` from the `Run Build Task...` menu. This will place a `serena-sdk` folder inside the `build/product` folder which is set up for cross platform development from your host system to Serena OS. You can clean just the SDK project by selecting the `Clean SDK` option from the `Run Build Task...` menu.
 
+## The Serena Visual Studio Code Workspace
+
+The Serena project comes with a pre-configured workspace for the Serena OS project. The workspace includes the kernel, all user space libraries and development tool sub-projects. You open the workspace by double clicking the `Serena.code-workspace` file.
+
+Use the Visual Studio Code command palette to trigger a build and to either clean all or some specific sub-projects. Press Command-Shift-B on macOS or Control-Shift-B on Windows or Linux to open the command palette. Then type `Build` to trigger a build of all sub-projects. Type `Clean` to clean all sub-projects, `Clean ROM` to clean just the kernel related parts, `Clean Libc` to clean everything related to the libc library and finally `Clean Libm` to clean all libm related parts.
+
+You would usually just clean the library you are working on and then trigger a rebuild of the project by selecting `Build` from the command palette. The build action takes care of building, linking and creating the necessary ROM and disk image files. You can then find these files in the `build/product` folder inside the Serena project folder.
+
+
 ## Next Steps
 
 [This article](https://github.com/dplanitzer/Serena/wiki/Running-Serena-OS) describes how to run the OS in an Amiga emulator or on real hardware. And [this article](https://github.com/dplanitzer/Serena/wiki/Using-the-SDK-to-Develop-Apps-for-Serena-OS) gives an overview of the SDK and how you can use it to build your own apps for Serena OS and run them.
