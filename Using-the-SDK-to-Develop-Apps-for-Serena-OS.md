@@ -1,14 +1,14 @@
-This page describes how to build an app for Serena OS using the SDK, put it on an ADF disk image and run it from the Serena Shell. This tutorial assumes that you have the Serena OS development environment set up on your host system, Serena OS and SDK installed and that you are going to execute the build steps in a Windows PowerShell or macOS Terminal window.
+This page describes how to build an app for Serena OS using the SDK, put it on an ADF disk image and run it in the Serena Shell. This tutorial assumes that you have the VBCC C compiler and linker set up on your host system, Serena OS and SDK installed and that you are going to execute the build steps described below in a Windows PowerShell or macOS Terminal window.
 
 ## SDK Overview
 
-The SDK comes with all C headers and libraries that are needed to develop apps and other kind of software for Serena OS. The SDK is set up for cross platform development. This means that you write your Serena OS app on a host system like Windows or macOS and that you then use the VBCC compiler tool chain and the Serena SDK to build an app that will run on Serena OS.
+The SDK comes complete with all C headers, libraries and compiler configuration files that are needed to develop apps for Serena OS. The SDK is set up for cross platform development. This means that you can write your Serena OS app on a host system like Windows or macOS and that you then use the VBCC compiler tool chain and the Serena SDK to build an app that will run on Serena OS.
 
-Apps must be stored on an ADF disk image to be usable in Serena OS. You use the `diskimage` tool that is part of the Serena SDK to copy your app executable file(s) and supporting files to a newly created ADF disk image.
+Apps must be stored on an ADF disk image to be usable in Serena OS. You should use the `diskimage` tool that comes with the Serena SDK to copy your app executable file(s) and supporting files to a newly created ADF disk image. You can also use the `diskimage` tool to list the contents of an ADF directories, create and delete directories and files.
 
 ## SDK Documentation
 
-The following list points to the websites that document the relevant tools that are needed to compile and prepare an executable for use in Serena OS. It also references the headers of all currently supported C libraries that ship with the Serena SDK:
+The following list points to the websites that document the relevant tools that are needed to compile and prepare an executable for use in Serena OS. It also references the header files of all currently supported C libraries that are part of the Serena SDK:
 
 * [VBCC C compiler](http://phoenix.owl.de/vbcc/docs/vbcc.pdf)
 * [VBCC 68k assembler](http://phoenix.owl.de/vbcc/docs/vasm.pdf)
@@ -21,14 +21,18 @@ The following list points to the websites that document the relevant tools that 
 
 ## Preparing the Development Environment
 
-You must make sure that your development environment is properly set up before using the SDK for the first time. First make sure that you have the VBCC tools installed. You find a description of the necessary steps [here](https://github.com/dplanitzer/Serena/wiki/Building-Serena-OS-and-SDK). Next make sure that the following two environment variables are properly set up and accessible to the shell or Visual Studio Code instance in which you plan to use the SDK:
+Please make sure that you have properly set up your development environment before using the SDK for the first time. To do this first download and install the VBCC tool chain on your Windows or macOS machine. The tool chain comes with a C compiler, 68k assembler and linker. You can find a description of how to do this [here](https://github.com/dplanitzer/Serena/wiki/Building-Serena-OS-and-SDK). Then make sure that the following two environment variables are defined and that they are accessible to the shell or Visual Studio Code instance in which you plan to use the SDK:
 
 * `VBCC`: this environment variable should point to the root folder of your VBCC installation
 * `SERENA_SDK`: this environment variable should point to the root folder of your Serena SDK installation
 
+On Windows you can use the `set` command on a Visual Studio developer command prompt to set those variables like this:
+
+```set SERENA_SDK=C:\path_to_where_downloaded_the_sdk\serena-sdk```
+
 ## Building the 'hellodispatch' Sample App
 
-The SDK comes with sample projects that you can find in the `example` folder. One of those is `hellodispatch`. This is a small sample app that shows how to set up a main dispatch queue and how to use it to run a function in a repeating timer.
+The SDK comes with sample projects that you can find in the `example` folder. One of those is `hellodispatch`. This is a small sample app that shows how to set up a main dispatch queue and how to use a repeating timer to call a function that prints a message to the console.
 
 Here is the code of this sample app:
 
@@ -116,5 +120,5 @@ list /Volumes/FD1
 Finally the moment of truth! Enter the following command and hit enter to run the app:
 
 ```
-/Volumes/FD1/hello
+/Volumes/FD1/hellodispatch
 ```
