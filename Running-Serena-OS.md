@@ -10,4 +10,4 @@ Load the configuration and then hit the Start button or simply double-click the 
 
 To run Serena OS on a real Amiga computer you need a 256KB EPROM and an EPROM programmer. Take the `SerenaOS.rom` file from the `Serena/build/product` folder and program your EPROM with it. Replace the original Amiga ROM chip with this EPROM.
 
-Then transfer the content of the `boot_disk.adf` Amiga disk image file onto a real 3.5 Inch DD floppy disk and insert it into the built-in floppy drive. Turn your Amiga on and the OS should boot off the disk.
+Then transfer the content of the `boot_disk.adf` Amiga disk image file onto a real 3.5" DD floppy disk and insert it into the built-in floppy drive. Turn your Amiga on and the OS should boot off the disk.
