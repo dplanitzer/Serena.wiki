@@ -4,24 +4,24 @@ See the chapters below for more information about various shell topics.
 
 ## Introduction
 
-* [Quick Tour](../edit/main/Commands/shell/docs/QuickTour.md)
-* [Line Editor](..edit/main/Commands/shell/docs/LineEditor.md)
+* [Quick Tour](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/QuickTour.md)
+* [Line Editor](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/LineEditor.md)
 
 ## The Language
 
-* [Introduction](../edit/main/Commands/shell/docs/Language.md)
-* [Expressions](../edit/main/Commands/shell/docs/Expressions.md)
-* [Variables](../edit/main/Commands/shell/docs/Variables.md)
-* [Control Flow](../edit/main/Commands/shell/docs/ControlFlow.md)
-* [Scripts](../edit/main/Commands/shell/docs/Scripts.md)
+* [Introduction](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Language.md)
+* [Expressions](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Expressions.md)
+* [Variables](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Variables.md)
+* [Control Flow](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/ControlFlow.md)
+* [Scripts](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Scripts.md)
 
 ## Commands
 
-* [Commands](../edit/main/Commands/shell/docs/Commands.md)
-* [Operators](../edit/main/Commands/shell/docs/Operators.md)
+* [Commands](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Commands.md)
+* [Operators](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Operators.md)
 
 ## Design Documentation
 
-* [Tokens](../edit/main/Commands/shell/docs/Tokens.md)
-* [Grammar](../edit/main/Commands/shell/docs/Grammar.md)
-* [Semantic](../edit/main/Commands/shell/docs/Semantic.md)
+* [Tokens](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Tokens.md)
+* [Grammar](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Grammar.md)
+* [Semantic](https://github.com/dplanitzer/Serena/blob/main/user/cmd/shell/docs/Semantic.md)
