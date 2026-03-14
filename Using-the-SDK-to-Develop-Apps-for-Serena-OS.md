@@ -28,7 +28,12 @@ Please make sure that you have properly set up your development environment befo
 
 On Windows you can use the `set` command on a Visual Studio developer command prompt to set those variables like this:
 
-```set SERENA_SDK=C:\path_to_where_downloaded_the_sdk\serena-sdk```
+```
+set VBCC=C:\path_to_where_you_downloaded_vbcc\vbcc
+set SERENA_SDK=C:\path_to_where_you_downloaded_the_sdk\serena-sdk
+```
+Please keep in mind that you have to use the Visual Studio developer command prompt on Windows to build Serena OS, its dev tools and your Serena apps if you are not using Visual Studio Code and the Serena Workspace to build everything.
+
 
 ## Building the 'hellodispatch' Sample App
 
