@@ -17,7 +17,7 @@ Finally install GNU make for Windows and make sure that it is also in your `PATH
 
 ## Building the Build Tools
 
-You only need to execute this step once. The purpose of this step is to build a couple of tools that are needed to build the kernel and user space libraries. You can find documentation for these tools [here](https://github.com/dplanitzer/Serena/tree/main/Tools/README.md).
+You only need to execute this step once. The purpose of this step is to build a couple of tools that are needed to build the kernel and user space libraries. You can find documentation for these tools [here](https://github.com/dplanitzer/Serena/blob/main/dev/README.md).
 
 First open a Developer Command Prompt in Windows Terminal and then cd into the `Serena/dev` folder. Type `make` and hit return. This will build all required tools and place them inside a `Serena/build/host` folder. The tools will be retained in this location even if you do a full clean of the OS project.
 
