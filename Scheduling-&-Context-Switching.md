@@ -12,6 +12,8 @@ The following table gives an overview of the supported quality of service classe
 
 * SCHED_QOS_REALTIME:
   - fixed priority
+  - no priority penalty applied
+  - no priority boost applied
   - quantum length is 1 tick
   - quantum is restored on wakeup
   - minimized latency on wakeup
@@ -53,7 +55,7 @@ The scheduler implements a number of rules that control how a vcpu is selected t
 * A vcpu with dynamic priority receives a priority penalty whenever it consumes a quantum without blocking or yielding to another vcpu
 * The priority penalty of a vcpu is cleared if it blocks by calling a waiting function
 * The priority penalty of a vcpu is halved if it yields by calling `vcpu_yield()`
-* A vcpu that is woken up may receive a priority boost. The boost decays by 1 point on each finished quantum
+* A non-realtime vcpu that is woken up may receive a priority boost. The boost decays by 1 point on each finished quantum
 * The priority boost assigned to a vcpu is internally limited such that it can not cause the vcpu to move to a higher QoS class
 * Both priority boost and penalty are removed from a vcpu when it is relinquished
 * A vcpu that is preempted by another vcpu moves to the front of the ready queue that corresponds to its priority
