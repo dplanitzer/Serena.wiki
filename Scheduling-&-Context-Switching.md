@@ -52,7 +52,7 @@ The following table gives an overview of the supported quality of service classe
 ## Scheduling Rules
 
 The scheduler implements a number of rules that control how a vcpu is selected to run next and how the priority of a vcpu is change over time in response to certain events. The following table lists these rules:
-* A vcpu with dynamic priority receives a priority penalty whenever it consumes a quantum without blocking or yielding to another vcpu
+* A vcpu with dynamic priority receives a priority penalty and loses its quantum boost whenever it consumes a quantum without blocking or yielding to another vcpu
 * The priority penalty of a vcpu is cleared if it blocks by calling a waiting function
 * The priority penalty of a vcpu is halved if it yields by calling `vcpu_yield()`
 * A non-realtime vcpu that is woken up may receive a priority boost. The boost decays by 1 point on each finished quantum
