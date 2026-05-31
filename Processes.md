@@ -75,7 +75,7 @@ The `proc_spawn_actions_share_fd()` function is used to pass the open descriptor
 
 There is also a `proc_spawn_actions_pass_fd()` call available which allows you to hand off an open descriptor to a child process and autoatically close it in your process.
 
-# Executing an Executable Image
+## Executing an Executable Image
 
 A process always starts by executing an executable image - aka an executable file. However, a process may replace its executable image at any time by calling the `proc_exec()` function. The following code sequence shows an example of replacing the current executable image with the content of the executable "foo" from the current working directory:
 
@@ -93,7 +93,7 @@ The `proc_exec()` call takes the path to the executable file, an argument vector
 
 The current executable image is replaced in the sense that all vcpus except the calling one are relinquished, the existing address space is replaced, all open descriptors that are not marked with the `O_PRSVEXEC` flag are closed, all existing signal routes are destroyed except the routes that point to the vcpu that is executing the `proc_exec()` call and finally the new executable file is loaded and starts executing on the calling vcpu.
 
-# Process Termination
+## Process Termination
 
 A process voluntarily terminates by calling `exit()` with a suitable status code. Any process may be forceably terminated by calling the `proc_terminate()` function and passing the id of the process to terminate or by sending the `SIG_FORCE_QUIT` signal to the process with the hep of the `sig_send()` function.
 
