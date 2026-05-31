@@ -1,9 +1,0 @@
-Wait queues are a low level API that serves as a basic primitive to implement highly efficient user space (and kernel space) synchronization primitives like mutexes, semaphores and condition variables. They implement a stateless waiting mechanism. This is different from signals which offer a stateful waiting mechanism. Because of that wait queues should be used with caution.
-
-You create a wait queue by calling the `wq_create` function. This function expects that you specify the queue policy. The only policy supported at this time is `WAITQUEUE_FIFO`. A queue can be destroyed with the `wq_destroy` function. Note that no virtual processor may be waiting on the queue when you destroy it. The destroy function returns with an `EBUSY` error in this case.
-
-You wait on a wait queue by issuing a `wq_wait` or `wq_timedwait` call. The former call will wait indefinitely for a wake up while the later call will either wait for a wake up to arrive or for a timeout. It returns `ETIMEDOUT` if the function has reached its timeout.
-
-Use the `wq_wakeup` function to wake up virtual processors that are waiting on a wait queue. Note that this function will only wake up virtual processors that are currently sitting in a `wq_wait` or `wq_timedwait` call. It does not wake up any other virtual processors. Use the `WAKE_ONE` flag to specify that at most one virtual processor should be woken up and `WAKE_ALL` that all all waiting virtual processors should be woken up.
-
-The `wq_wakeup_then_timedwait` function implements a concurrency save combination of a wake up and wait primitive as is needed to implement something like a condition variable.
