@@ -8,58 +8,34 @@ Quality of service classes are organized in a hierarchy with the Realtime class 
 
 Quality of service classes define a "quantum length". This is the time that a vcpu receives to do computational work and where it will not get interrupted except when another vcpu of a higher priority or higher quality of service class becomes runnable. Once a vcpu has consumed its quanta, another vcpu of the same or higher priority will be selected for execution. A quantum breaks down into "quantum ticks". The duration of a quantum tick is 16.67ms.
 
-The following table gives an overview of the supported quality of service classes and how the scheduler treats a virtual processor that belongs to one of those classes. Classes are listed from highest to lowest quality level:
+The following table lists the available quality of service classes and their scheduling behaviors and limitations:
 
-* SCHED_QOS_REALTIME:
-  - fixed priority
-  - no priority penalty applied
-  - no priority boost applied
-  - quantum length is 1 tick
-  - quantum is restored on wakeup
-  - minimized latency on wakeup
-  - eg used for animations, video  & audio playback
+| Property            | Realtime | Urgent  | Interactive | Utility | Background |
+|---------------------|----------|---------|-------------|---------|------------|
+| Priority            | Fixed    | Dynamic | Dynamic     | Dynamic | Dynamic    |
+| Priority Range      | 6 to -8  | 7 to -8 | 7 to -8     | 7 to -8 | 7 to -7    |
+| Quantum Base Length | 1        | 2       | 4           | 8       | 12         |
+| Quantum Max  Length | 2        | 3       | 6           | 10      | 14         |
+| Quantum Boost?      | Yes      | Yes     | Yes         | Yes     | Yes        |
+| Boost on Wakeup?    | No       | Yes     | Yes         | Yes     | Yes        |
+| Scheduling Penalty? | No       | Yes     | Yes         | Yes     | Yes        |
 
-* SCHED_QOS_URGENT:
-  - dynamic priority
-  - quantum length is 2 ticks
-  - short latency on wakeup
-  - eg used for I/O drivers
 
-* SCHED_QOS_INTERACTIVE:
-  - dynamic priority
-  - quantum length is 4 ticks
-  - short latency on wakeup
-  - eg used for apps the user is interacting with
+## Boosts & Penalties
 
-* SCHED_QOS_UTILITY:
-  - dynamic priority
-  - quantum length is 8 ticks
-  - higher latency on wakeup
-  - eg used for background cpu-bound jobs inside an interactive app
+A virtual processor may receive a scheduling penalty or boost. A virtual processor which uses the CPU more than it is supposed to based on its current quality of service settings and which because of this starves out other virtual processors receives a scheduling penalty to force it to use the CPU less. Note that realtime vcpus do not receive this kind of penalty and thus these kinds of virtual processors are expected to play by the rules exactly and not use the CPU more than absolutely necessary. The scheduling penalty is reduced every time a virtual processor blocks.
 
-* SCHED_QOS_BACKGROUND:
-  - dynamic priority
-  - quantum length is 12 ticks
-  - higher latency on wakeup
-  - eg used for system wide or user specific cpu-bound jobs that should run on the background
+A virtual processor may receive a priority boost when it is woken up. This boost decays over time. Another form of boost is the quantum boost. This is one of the process-level scheduling parameters that a virtual processor inherits from its process.
 
-* SCHED_QOS_IDLE:
-  - fixed priority
-  - shortest quantum of all QoS
-  - may put CPU temporarily to sleep
-  - used by the scheduler to consume unused CPU cycles
+## Process-level Scheduling Parameters
 
-## Scheduling Rules
+A process defines scheduling parameters that influence the scheduling behavior and decision making for all virtual processors running inside the process. Note that realtime vcpus are typically exempt from those scheduling parameters.
 
-The scheduler implements a number of rules that control how a vcpu is selected to run next and how the priority of a vcpu is change over time in response to certain events. The following table lists these rules:
-* A vcpu with dynamic priority receives a priority penalty and loses its quantum boost whenever it consumes a quantum without blocking or yielding to another vcpu
-* The priority penalty of a vcpu is cleared if it blocks by calling a waiting function
-* The priority penalty of a vcpu is halved if it yields by calling `vcpu_yield()`
-* A non-realtime vcpu that is woken up may receive a priority boost. The boost decays by 1 point on each finished quantum
-* The priority boost assigned to a vcpu is internally limited such that it can not cause the vcpu to move to a higher QoS class
-* Both priority boost and penalty are removed from a vcpu when it is relinquished
-* A vcpu that is preempted by another vcpu moves to the front of the ready queue that corresponds to its priority
-* A vcpu that is woken up is moved to the end of the ready queue that corresponds to its priority
+The first scheduling parameter is the nice value. The nice value is an integer in the range 0 to 64 where 0 means that no nice should be applied and 64 mean that the maximum possible nice should be applied. The nice value effectively reduces the priority and even the scheduling class of a process and all its vcpus. The quality of service class is reduced to the next lower class every 16 nice steps.
+
+You would use the nice scheduling parameter to reduce the global compute impact of a process on the system.
+
+The second scheduling parameter is the quantum boost. This scheduling parameter allows you to lengthen the quantums that every vcpu in the process receives based on its quality of service. This makes it possible to grant more compute time to a process when it i.e. runs in the foreground or is in general of more importance to the user.
 
 ## Yielding to Another VCPU
 
