@@ -102,3 +102,5 @@ Note that the `SIG_FORCE_QUIT` signal is one of the signals that can not be rero
 A process will also terminate if one of its vcpus encounters a CPU exception and it or the process itself does not handle this exception. The kernel automatically terminates the process in this case.
 
 Note that contrary to POSIX systems, the child processes of a terminating process are automatically terminated by the Serena kernel. Child processes are not re-parented.
+
+A parent process can use the `proc_wait()` function to wait for the termination of a specific or any child process or a child process that belongs to a particular process group. The `proc_wait()` call returns information about the reason for the termination and additional details pertinent to the termination.
