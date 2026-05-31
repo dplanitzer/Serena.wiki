@@ -63,6 +63,7 @@ proc_spawnattr_init(&attr);
 proc_spawnattr_settype(&attr, SPAWN_GROUP_LEADER);
 
 proc_spawn_actions_init(&actions);
+proc_spawn_actions_share_stdio(&actions)
 proc_spawn_actions_share_fd(&actions, fd, 3);
 
 r = proc_spawn("foo", argv, NULL, &attr, NULL, &res);
@@ -71,7 +72,7 @@ proc_spawn_actions_destroy(&actions);
 proc_spawnattr_destroy(&attr);
 ```
 
-The `proc_spawn_actions_share_fd()` function is used to pass the open descriptor whose id is stored in 'fd' to the child process and to keep it open in the parent process. The 3rd argument to this function is used to specify the descriptor number under which the child process will be able to access the descriptor. It generates the same effect as if the child process would execute a `fd_dup_to()` call before executing the executable file.
+The `proc_spawn_actions_share_stdio()` function is used to share stdin, stdout and stderr with the child process and the `proc_spawn_actions_share_fd()` function is used to pass the open descriptor whose id is stored in 'fd' to the child process and to keep it open in the parent process. The 3rd argument to this function is used to specify the descriptor number under which the child process will be able to access the descriptor. It generates the same effect as if the child process would execute a `fd_dup_to()` call before executing the executable file.
 
 There is also a `proc_spawn_actions_pass_fd()` call available which allows you to hand off an open descriptor to a child process and autoatically close it in your process.
 
