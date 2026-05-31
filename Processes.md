@@ -3,25 +3,92 @@ A process is an application or command line tool which a user runs to get some w
 ## Process Resource Management
 
 Every process manages a set of resources:
-* a set of virtual processors
+* a set of virtual processors (also known as vcpus)
 * an address space which manages all memory allocated to the process
-* a table of I/O channels representing things like files, directories and open connections to a device driver
+* a current working directory that is used to resolve relative paths
+* a root directory that is used to resolve absolute paths
+* a table of (file) descriptors representing things like open files, directories and connections to device drivers
 * a user and group id which specifies the identity of the user who owns the process
+* a umask which is used to mask the permissions when creating a new file or directory
+* the process command line which is an array of all the arguments that were passed to the process when it was created
+* statistics that track how and how much of the CPU the process is using
 
-Processes automatically track their resources: all memory and virtual processors that have been allocated to a process and all open I/O channels are automatically closed and freed when the process is terminated.
+Processes automatically track their resources: all memory and virtual processors that have been allocated to a process and all open descriptors are automatically closed and freed when a process is terminated.
 
 ## Process Hierarchy
 
-Processes are organized in a tree. A process creates a child process with the help of the process spawn API. A significant difference between Serena OS and POSIX systems is that child processes do not inherit the I/O channels of their parent process. A parent process has to explicitly declare which I/O channels a child process should inherit when it creates them.
+Processes are organized in a tree and form a hierarchy. The global root of the process hierarchy is the kernel process known as 'kerneld'. This process has a single child process known as 'systemd'. 'systemd' in turn creates a new process for each login session which acts as a session leader. The session leader then creates the login shell and manages the session itself.
 
-The root of the process tree is the kernel processed named kerneld. This is the only process in the system that has all privileges available to it. The kerneld process spawns the systemd process which is a service process that is responsible for spawning and monitoring global services that should be available to all logged in users. One kind of process that systemd spawns is the login process. The login process is responsible for presenting the login user interface and logging in a user. It spawns a shell when a user logs in. The user can then use the shell to start whatever application they want to use.
+Each process has a globally unique id that is assigned by the kernel when the process is created. A process in turn belongs to a particular session and group or may be the leader of a session or group. Sessions and groups together with specific permissions control what a process is allowed to do, to which other processes it may send signals and from which other processes it may receive signals.
 
-## Process Groups and Sessions
+## Sessions
 
-Each process has a unique id. This is a globally unique id that is used for example to identify a process for purposes of sending it a signal. Every process either belongs to a process group and a session or it is a process group or session leader.
+Every process belongs to a session and every session has a session leader. The session leader is a process that was created with the information that it should be a session leader. Every time a user logs in, a new session is created to manage the login. A session is identified by the id of the process that is the session leader.
 
-Each process group has a globally unique id and this id corresponds to the process id of the process group leader. The same is true for process sessions: each one has a globally unique id which corresponds to the process id of the session leader.
+The system uses sessions to control the propagation of signals. A process that belongs to a session A can not send a signal to a process that belongs to session B. Also, while it is possible to broadcast a signal to every member of the session to which the sending process belongs, it is not possible to broadcast a signal to every process in the system. Signal sending and receive operations are always scoped to the session to which a process belongs.
 
-The utility of a process group is that it allows you to organized related processes together and address them for purposes of sending signals with a single id. The same is the case with process sessions.
+## Process Groups
 
-The difference between a process session and a process group is that the system automatically creates a process session for each logged in user. A process in session X is able to send a signal to all other processes in session X but it is not allowed by the kernel to send a signal to any other session Y, Z, etc. This security mechanism ensures that user X can not force terminate processes that belong to another user Y.
+Each process belongs to a process group and every process group has a group leader. The group leader is the first process that was created for a group and the group is identified by the id of the process group leader. This remains true even if the process group leader terminates while the other members of the group continue to execute.
+
+A process group can be used as the target of a signal. Thus a process group is a convenient way to manage related processes and treat them as a unit for purposes of signaling.
+
+## Spawning a Process
+
+You use the `proc_spawn()` function to create a new process and set it running. The following code block shows an example of how to create a new child process that executes the file 'foo' in the current directory:
+
+```
+proc_spawnattr_t attr;
+proc_spawnres_t res;
+int r;
+
+proc_spawnattr_init(&attr);
+r = proc_spawn("foo", argv, NULL, &attr, NULL, &res);
+proc_spawnattr_destroy(&attr);
+```
+
+This code is sufficient to create a child process that inherits the current directory, root directory, stdin, stdout and stderr file descriptors, umask, uid and gid of the parent process.
+
+Note that contrary to POSIX systems, a child process in Serena OS does _not_ inherit open file descriptors by default. Instead a child process only inherits file descriptors that are explicitly passed to it with the help of spawn actions. The `proc_spawn()` functions provides convenience behavior where it automatically arranges the propagation of the stdin, stdout and stderr descriptors if you pass a `NULL` spawn action to `proc_spawn()`, like you can see in the example above.
+
+The following example shows how to spawn a process group leader and how to use a spawn action to pass an open file descriptor 'fd' to the child process:
+
+```
+proc_spawnattr_t attr;
+proc_spawn_actions_t actions;
+proc_spawnres_t res;
+int r;
+
+proc_spawnattr_init(&attr);
+proc_spawnattr_settype(&attr, SPAWN_GROUP_LEADER);
+
+proc_spawn_actions_init(&actions);
+proc_spawn_actions_share_fd(&actions, fd, 3);
+
+r = proc_spawn("foo", argv, NULL, &attr, NULL, &res);
+
+proc_spawn_actions_destroy(&actions);
+proc_spawnattr_destroy(&attr);
+```
+
+The `proc_spawn_actions_share_fd()` function is used to pass the open descriptor whose id is stored in 'fd' to the child process and to keep it open in the parent process. The 3rd argument to this function is used to specify the descriptor number under which the child process will be able to access the descriptor. It generates the same effect as if the child process would execute a `fd_dup_to()` call before executing the executable file.
+
+There is also a `proc_spawn_actions_pass_fd()` call available which allows you to hand off an open descriptor to a child process and autoatically close it in your process.
+
+# Executing an Executable Image
+
+A process always starts by executing an executable image - aka an executable file. However, a process may replace its executable image at any time by calling the `proc_exec()` function. The following code sequence shows an example of replacing the current executable image with the content of the executable "foo" from the current working directory:
+
+```
+const char* argv[3];
+
+argv[0] = "foo";
+argv[1] = "--test";
+argv[2] = NULL;
+
+const int r = proc_exec(argv[0], argv, NULL);
+```
+
+The `proc_exec()` call takes the path to the executable file, an argument vector and optionally an environment vector. Pass NULL as the environment vector if the current environment should be carried forward to the new executable image.
+
+The current executable image is replaced in the sense that all vcpus except the calling one are relinquished, the existing address space is replaced, all open descriptors that are not marked with the `O_PRSVEXEC` flag are closed, all existing signal routes are destroyed except the routes that point to the vcpu that is executing the `proc_exec()` call and finally the new executable file is loaded and starts executing on the calling vcpu.
