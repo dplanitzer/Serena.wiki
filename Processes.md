@@ -92,3 +92,13 @@ const int r = proc_exec(argv[0], argv, NULL);
 The `proc_exec()` call takes the path to the executable file, an argument vector and optionally an environment vector. Pass NULL as the environment vector if the current environment should be carried forward to the new executable image.
 
 The current executable image is replaced in the sense that all vcpus except the calling one are relinquished, the existing address space is replaced, all open descriptors that are not marked with the `O_PRSVEXEC` flag are closed, all existing signal routes are destroyed except the routes that point to the vcpu that is executing the `proc_exec()` call and finally the new executable file is loaded and starts executing on the calling vcpu.
+
+# Process Termination
+
+A process voluntarily terminates by calling `exit()` with a suitable status code. Any process may be forceably terminated by calling the `proc_terminate()` function and passing the id of the process to terminate or by sending the `SIG_FORCE_QUIT` signal to the process with the hep of the `sig_send()` function.
+
+Note that the `SIG_FORCE_QUIT` signal is one of the signals that can not be rerouted and thus a process can not ignore this signal or do anything besides terminating.
+
+A process will also terminate if one of its vcpus encounters a CPU exception and it or the process itself does not handle this exception. The kernel automatically terminates the process in this case.
+
+Note that contrary to POSIX systems, the child processes of a terminating process are automatically terminated by the Serena kernel. Child processes are not re-parented.
