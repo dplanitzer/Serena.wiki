@@ -3,7 +3,7 @@ A process is an application or command line tool which a user runs to get some w
 ## Process Resource Management
 
 Every process manages a set of resources:
-* a set of virtual processors (also known as vcpus)
+* a set of [virtual processors](https://github.com/dplanitzer/Serena/wiki/Virtual-Processors-(vcpus)) (also known as vcpus)
 * an address space which manages all memory allocated to the process
 * a current working directory that is used to resolve relative paths
 * a root directory that is used to resolve absolute paths
