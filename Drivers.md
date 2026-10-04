@@ -1,3 +1,6 @@
+Please note that the description of the driver model on this page is outdated and that the driver kit is currently undergoing significant changes.
+---
+
 A driver object manages a device. A device is a piece of hardware while a driver is the software that manages the hardware.
 
 Drivers are organized in a driver hierarchy - also known as a driver tree. The root of the driver hierarchy is the 'platform controller'. This is a special kind of driver that knows how to detect all the various hardware components on a motherboard and how to create drivers for them. Many of the drivers that the platform controller creates are 'bus controllers'.
