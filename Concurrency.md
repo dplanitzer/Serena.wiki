@@ -6,7 +6,7 @@ There are virtual processors, dispatch queues and processes. A virtual processor
 
 Virtual processors can be organized in groups. Each group is identified by a virtual processor group id and groups can be expanded and reduced in size at any time and as needed. All virtual processors in a group work in parallel. Additionally a virtual processor group can serve as the target of a signal.
 
-The user space interface to virtual processor and groups is defined in the `sys/vcpu.h` header. It is recommended however that you use dispatch queues whenever possible since they make it much easier to implement concurrent algorithms.
+The user space interface to virtual processor and groups is defined in the `serena/vcpu.h` header. It is recommended however that you use dispatch queues whenever possible since they make it much easier to implement concurrent algorithms.
 
 Dispatch queues (see `dispatch.h`) are an abstraction layer on top of a virtual processor groups. Each dispatch queue is backed by its own private virtual processor group. A dispatch queue has a minimum and a maximum concurrency level. The concurrency level of a dispatch group determines how many virtual processors a dispatch group uses to achieve the desired level of concurrency. A dispatch queue with a concurrency level of 1 is known as a "serial dispatch queue" because at most one operation can execute at any given time. A dispatch queue with a concurrency level greater one is also known as a "concurrent dispatch queue" because multiple operations may execute in parallel.
 
@@ -18,13 +18,13 @@ A process is a collection of virtual processor groups, an address space and a se
 
 The system provides a number of synchronization primitives that virtual processors can use to implement concurrency safe operations. There are spinlocks, mutexes, condition variables and wait queues.
 
-Spinlocks (see `sys/spinlock.h`) are the lowest level of synchronization primitive. They are so named because they do not use a wait queue to dynamically suspend a virtual processor if the lock is contended. Instead they simply yield for a short amount of time. This kind of lock is appropriate for situations where very little contention is expected.
+Spinlocks (see `serena/spinlock.h`) are the lowest level of synchronization primitive. They are so named because they do not use a wait queue to dynamically suspend a virtual processor if the lock is contended. Instead they simply yield for a short amount of time. This kind of lock is appropriate for situations where very little contention is expected.
 
-Mutexes (see `sys/mtx.h`) provide a full and fair locking implementation. The virtual processor is suspended while the lock is in use by some other virtual processor and it is only woken up once the lock becomes available.
+Mutexes (see `serena/mtx.h`) provide a full and fair locking implementation. The virtual processor is suspended while the lock is in use by some other virtual processor and it is only woken up once the lock becomes available.
 
-Condition variables (see `sys/cnd.h`) can be used to implement solutions to producer-consumer style problems.
+Condition variables (see `serena/cnd.h`) can be used to implement solutions to producer-consumer style problems.
 
-Finally wait queues (see `sys/waitqueue.h`) serve as a fundamental building block for synchronization primitives. A wait queue allows a virtual processor to efficiently wake up a set of waiting virtual processors. You can use them in your code to build your own kind of synchronization primitive if none of the provided ones are suitable for your problem.
+Finally the system provides a wait-on-address mechanism (see `serena/synch.h`) that serves as the foundation for higher-level synchronization primitives like mutexes, semaphores and condition variable. This mechanism makes it possible to implement higher-level synchronization primitives in a highly-efficient way because kernel calls are only necessary if there is actual contention on the synchronization primitives. An uncontested operation can be handled directly in user space.
 
 ## Atomic Primitives
 
