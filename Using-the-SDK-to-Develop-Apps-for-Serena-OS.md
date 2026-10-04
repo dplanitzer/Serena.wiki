@@ -17,7 +17,10 @@ The following list points to the websites that document the relevant tools that 
 * [libc](https://github.com/dplanitzer/Serena/tree/main/user/lib/libc/h) header files
 * [libm](https://github.com/dplanitzer/Serena/tree/main/user/lib/libm/h) header files
 * [libclap](https://github.com/dplanitzer/Serena/tree/main/user/lib/libclap/h) header files
-* [libdispatch](https://github.com/dplanitzer/Serena/tree/main/user/lib/libdispatch/h) header files
+* [libdispatch](https://github.com/dplanitzer/Serena/blob/main/user/lib/libdispatch/h/dispatch.h) header file
+* [libflowterm](https://github.com/dplanitzer/Serena/blob/main/user/lib/libflowterm/h/flowterm.h) header file
+* [libreadline](https://github.com/dplanitzer/Serena/blob/main/user/lib/libreadline/h/readline.h) header file
+* [libgd](https://github.com/dplanitzer/Serena/tree/main/user/lib/libgd/h/gd) header files
 
 ## Preparing the Development Environment
 
@@ -113,7 +116,7 @@ Finally it's time to fire up the Amiga emulator. Open your Serena OS Amiga Emula
 Once Serena OS has finished booting and the shell prompt has appeared, type in the following command and hit enter:
 
 ```
-disk mount --at /Volumes/FD1 /dev/hw/fd-bus/fd1
+disk mount --at /Volumes/FD1 /dev/fd1
 ```
 
 This step mounts the disk in floppy drive FD1 at the directory `/Volumes/FD1'. You should now be able to list the contents of the disk by typing this command at the shell prompt and by hitting enter:
