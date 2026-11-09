@@ -34,7 +34,7 @@ The first process that is acquired by a process is known as the "main" vcpu and 
 
 A virtual processor group can be used as the target of a signal and you can send or broadcast a signal to a virtual processor group. Sending a signal to a virtual processor group means that the kernel will intelligently select a single vcpu in the group to deliver the signal to. Broadcasting on the other hand means that the kernel will send a copy of the signal to each member of the group.
 
-## Acquiring and Relinquishing aa Virtual Processor
+## Acquiring and Relinquishing a Virtual Processor
 
 You use the `vcpu_acquire()` function to acquire a vcpu. The following code snippet shows how to do this:
 
