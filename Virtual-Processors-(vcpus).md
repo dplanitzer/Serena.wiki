@@ -30,7 +30,7 @@ Instead applications should use the `libdispatch` APIs whenever possible. Dispat
 
 Every virtual processor belongs to a virtual processor group and each group is identified by a unique id. This id is unique with respect to the process that hosts the virtual processor group.
 
-The first process that is acquired by a process is known as the "main" vcpu and it is assigned to the "main vcpu group". The ID of this group is defined by the `VCPUID_MAIN_GROUP` constant defined in the `vcpu.h` header file. Newly acquired vcpus are by default assigned to the `VCPUID_DEFAULT_GROUP` group if no explicit vcpu group id was specified at acquisition time.
+The first virtual processor that is acquired by a process is known as the "main" vcpu and it is assigned to the "main vcpu group". The ID of this group is defined by the `VCPUID_MAIN_GROUP` constant defined in the `vcpu.h` header file. Newly acquired vcpus are by default assigned to the `VCPUID_DEFAULT_GROUP` group if no explicit vcpu group id is specified at acquisition time.
 
 A virtual processor group can be used as the target of a signal and you can send or broadcast a signal to a virtual processor group. Sending a signal to a virtual processor group means that the kernel will intelligently select a single vcpu in the group to deliver the signal to. Broadcasting on the other hand means that the kernel will send a copy of the signal to each member of the group.
 
