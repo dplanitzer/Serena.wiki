@@ -17,9 +17,9 @@ Finally install GNU make for Windows and make sure that it is also in your `PATH
 
 ## Building the Build Tools
 
-You only need to execute this step once. The purpose of this step is to build a couple of tools that are needed to build the kernel and user space libraries. You can find documentation for these tools [here](https://github.com/dplanitzer/Serena/blob/main/dev/README.md).
+You only need to execute this step once. The purpose of this step is to build a couple of tools that are needed to build the kernel and user space libraries. You can find documentation for these tools [here](https://github.com/dplanitzer/Serena/blob/main/tools/README.md).
 
-First open a Developer Command Prompt in Windows Terminal and then cd into the `Serena/dev` folder. Type `make` and hit return. This will build all required tools and place them inside a `Serena/build/host` folder. The tools will be retained in this location even if you do a full clean of the OS project.
+First open a Developer Command Prompt in Windows Terminal and then cd into the `Serena/tools` folder. Type `make` and hit return. This will build all required tools and place them inside a `Serena/build/tools` folder. The tools will be retained in this location even if you do a full clean of the OS project.
 
 ## Building the Operating System
 
@@ -31,7 +31,7 @@ The build script creates a `build` folder inside the Serena project folder. All 
 
 The SDK is used to develop software for Serena OS. The SDK comes with all the necessary C header files, libraries and tools to create an ADF disk image, static libraries and keymaps. The SDK is set up for cross-platform development. This means that you write Serena apps on a host system like e.g. Windows and you then use the VBCC compiler tool chain and the Serena SDK to create a ADF disk image with an executable suitable for mounting and running under Serena OS on the Amiga hardware or an emulator.
 
-You can find the documentation for the SDK tools [here](https://github.com/dplanitzer/Serena/tree/main/dev). The documentation for the VBCC compiler is available [here](http://phoenix.owl.de/vbcc/docs/vbcc.pdf), for the assembler [here](http://phoenix.owl.de/vbcc/docs/vasm.pdf) and finally for the linker [here](http://phoenix.owl.de/vbcc/docs/vlink.pdf).
+You can find the documentation for the SDK tools [here](https://github.com/dplanitzer/Serena/tree/main/tools). The documentation for the VBCC compiler is available [here](http://phoenix.owl.de/vbcc/docs/vbcc.pdf), for the assembler [here](http://phoenix.owl.de/vbcc/docs/vasm.pdf) and finally for the linker [here](http://phoenix.owl.de/vbcc/docs/vlink.pdf).
 
 To build the SDK open the Serena workspace in Visual Studio Code and then select `Build SDK` from the `Run Build Task...` menu. This will place a `serena-sdk` folder inside the `build/product` folder which is set up for cross platform development from your host system to Serena OS. You can clean just the SDK project by selecting the `Clean SDK` option from the `Run Build Task...` menu.
 
