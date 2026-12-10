@@ -20,6 +20,8 @@ Every virtual processor is assigned to a quality of service class. The quality o
 
 So for example, virtual processors in the realtime class receive much more preferential treatment over virtual processors in the background class. Preferential treatment among other things here means that realtime virtual processors are able to interrupt background virtual processors when they become run-able.
 
+You can find more information about scheduling and context switching on the [Concurrency page](https://github.com/dplanitzer/Serena/wiki/Concurrency).
+
 ## Working with Virtual Processors
 
 An application uses the `vcpu` functions in the C library to acquire, work with and relinquish virtual processors. However working with virtual processors this way is generically discouraged because it means that an application has to take care of a lot of low level details by itself.
