@@ -13,7 +13,7 @@ The following list points to the websites that document the relevant tools that 
 * [VBCC C compiler](http://phoenix.owl.de/vbcc/docs/vbcc.pdf)
 * [VBCC 68k assembler](http://phoenix.owl.de/vbcc/docs/vasm.pdf)
 * [vlink linker](http://phoenix.owl.de/vbcc/docs/vlink.pdf)
-* [libtool and diskimage](https://github.com/dplanitzer/Serena/tree/main/dev) to manage static libraries and disk images
+* [libtool and diskimage](https://github.com/dplanitzer/Serena/tree/main/tools) to manage static libraries and disk images
 * [libc](https://github.com/dplanitzer/Serena/tree/main/user/lib/libc/h) header files
 * [libm](https://github.com/dplanitzer/Serena/tree/main/user/lib/libm/h) header files
 * [libclap](https://github.com/dplanitzer/Serena/tree/main/user/lib/libclap/h) header files
