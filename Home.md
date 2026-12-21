@@ -14,6 +14,7 @@ Serena comes with the SerenaFS filesystem which supports POSIX-style permissions
 
 Here is a list of quick links to topics that may be of interest to you to get going with the OS, SDK and how to write and build your own apps for Serena OS:
 
+* The [hardware](https://github.com/dplanitzer/Serena/wiki/Supported-Hardware) that Serena OS supports and how to configure an emulator
 * [Building](https://github.com/dplanitzer/Serena/wiki/Building-Serena-OS-and-SDK) the OS and SDK
 * Adding a command line tool or library to the OS with the [CMake build system](https://github.com/dplanitzer/Serena/wiki/Working-with-the-CMake-Build-System)
 * [Running](https://github.com/dplanitzer/Serena/wiki/Running-Serena-OS) the OS
