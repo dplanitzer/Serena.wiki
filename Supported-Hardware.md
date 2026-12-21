@@ -27,7 +27,7 @@ Serena detects Zorro II and Zorro III RAM expansion boards automatically and use
 
 ## Floppy Disk Drives
 
-The boot floppy disk drive has to be a 3.5" HD drive. The boot disk itself is a 3.5" DD (880KB) disk, which works in an HD drive. 3.5" DD and 5.25" floppy disk drives are supported as additional drives, but Serena can not boot from them.
+The boot floppy disk drive has to be a 3.5" HD drive. The boot disk itself is a 3.5" HD (1760KB) disk. 3.5" DD and 5.25" floppy disk drives are supported as additional drives, but Serena can not boot from them.
 
 ## Running Serena in an Emulator
 

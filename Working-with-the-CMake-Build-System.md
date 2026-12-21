@@ -68,13 +68,13 @@ There is nothing to enable. The build copies every command to `/System/Commands`
 serena_add_command(hello LINK libclap NO_BOOT_DISK)
 ```
 
-Demos and tests work the same way, but have different defaults:
+Demos and tests work the same way, but go into a different folder:
 
 | Function | On the boot disk? | Boot disk folder |
 |---|---|---|
 | `serena_add_command()` | Yes, unless you add `NO_BOOT_DISK` | `/System/Commands` |
 | `serena_add_demo()` | Yes, unless you add `NO_BOOT_DISK` | `/Users/admin` |
-| `serena_add_test()` | Only if you add `BOOT_DISK` | `/Users/admin` |
+| `serena_add_test()` | Yes, unless you add `NO_BOOT_DISK` | `/Users/admin` |
 
 Use `serena_boot_disk_push()` in the root `CMakeLists.txt` file to copy any other file, like a shell script, to the boot disk. Use `serena_boot_disk_makedir()` to create a folder:
 
@@ -89,7 +89,7 @@ serena_boot_disk_push("${SERENA_USER_DIR}/demo/hello.sh"
 
 The `DEST` folder has to end with a `/`.
 
-The boot disk is an 880KB floppy disk. The build stops with an error if the files do not fit. Remove a demo or test from the disk in this case.
+The boot disk is a 3.5" HD floppy disk (1760KB). The build stops with an error if the files do not fit. Remove a demo or test from the disk in this case.
 
 ## Adding a User Space Library
 
@@ -150,7 +150,6 @@ Put the tests in the `test` folder of the library and create the file `user/lib/
 
 serena_add_test(libhello_tests
     LINK libhello
-    BOOT_DISK
 )
 ```
 
@@ -160,4 +159,4 @@ Then add the folder to the `CMakeLists.txt` file in the project root, next to th
 add_subdirectory(user/lib/libhello/test)
 ```
 
-Leave out `BOOT_DISK` to build the test program without copying it to the boot disk.
+The build copies the test program to the boot disk. Add the `NO_BOOT_DISK` option if you do not want this.
