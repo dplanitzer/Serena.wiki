@@ -36,25 +36,26 @@ A dispatch item is represented by the `dispatch_item` data structure. You create
 
 The following sample code shows how to easily schedule the execution of a function using the asynchronous function convenience API:
 ```
-static void OnAsync(void* _Nonnull ign)
+static void OnAsync(void* _Nullable ign)
 {
    ...
 }
 
-dispatch_async(dq, (dispatch_async_func_t)OnAsync, NULL);
+dispatch_async(dq, OnAsync, NULL);
 ```
 The dispatch queue `dq` will execute the function `OnAsync` asynchronously as soon as possible. Here 'executing asynchronously' means that the `dispatch_async()` function call will potentially return before the `OnAsync` function has had a chance to run.
 
 Sometimes you want to invoke a function on a dispatch queue and wait for the function call to complete. You can achieve this with the following kind of code:
 ```
-static void OnSync(void* _Nonnull ign)
+static int OnSync(void* _Nullable ign)
 {
    ...
+   return 0;
 }
 
-dispatch_sync(dq, (dispatch_async_func_t)OnSync, NULL);
+int result = dispatch_sync(dq, OnSync, NULL);
 ```
-The `dispatch_sync()` function schedules the execution of the `OnSync` function and it blocks its caller until the `OnSync` function has finished executing.
+The `dispatch_sync()` function schedules the execution of the `OnSync` function and it blocks its caller until the `OnSync` function has finished executing. It then returns the value that `OnSync` has returned.
 
 ## One-Shot and Repeating Timers
 
@@ -62,23 +63,23 @@ Dispatch queues support the scheduling of one-shot and repeating timers. You sim
 
 The following code shows how to schedule a one-shot and a repeating timer:
 ```
-static void OnTimer(void* _Nonnull ign)
+static void OnTimer(void* _Nullable ign)
 {
    ...
 }
 
-// Repeats 'OnTimer' starting 250ms in the future and the every 250ms there after
-struct timespec DELAY_250MS;
-timespec_from_ms(&DELAY_250MS, 250);
-dispatch_repeating(dq, 0, &DELAY_250MS, &DELAY_250MS, (dispatch_async_func_t)OnTimer, NULL);
+// Repeats 'OnTimer' starting 250ms in the future and then every 250ms thereafter
+nanotime_t DELAY_250MS;
+nanotime_from_ms(&DELAY_250MS, 250);
+dispatch_repeating(dq, 0, &DELAY_250MS, &DELAY_250MS, OnTimer, NULL);
 
 
 // One-shot timer which will fire in 5 seconds
-struct timespec DELAY_5S;
-timespec_from_sec(&DELAY_5S, 5);
-dispatch_after(dq, 0, &DELAY_5S, (dispatch_async_func_t)OnTimer, NULL);
+nanotime_t DELAY_5S;
+nanotime_from_sec(&DELAY_5S, 5);
+dispatch_after(dq, 0, &DELAY_5S, OnTimer, NULL);
 ```
-You would use the `TIMER_ABSTIME` flag to specify an absolute timeout value.
+You would use the `DISPATCH_SUBMIT_ABSTIME` flag to specify an absolute timeout value.
 
 ## Monitoring Signals
 
@@ -90,7 +91,7 @@ You use the `dispatch_alloc_signal()` API to allocate some signal or reserve a s
 
 The following sample code shows how to allocate a signal and how to set up a signal monitor for this signal:
 ```
-static void OnSignal(void* _Nonnull ign)
+static void OnSignal(dispatch_item_t _Nonnull item)
 {
    ...
 }
@@ -98,8 +99,8 @@ static void OnSignal(void* _Nonnull ign)
 int signo = dispatch_alloc_signal(dq, 0);
 
 dispatch_item_t item = calloc(1, sizeof(struct dispatch_item));
-item.func = (dispatch_item_func_t)OnSignal;
-item.retireFunc = (dispatch_retire_func_t)free;
+item->func = OnSignal;
+item->retireFunc = (dispatch_retire_func_t)free;
 
 dispatch_item_on_signal(dq, signo, item);
 ```
@@ -107,7 +108,7 @@ The signal monitor will stay in affect until it is cancelled. You can send a sig
 
 ## Canceling Work Items, Timers and Signal Monitors
 
-Work items and one-shot timers stay active until after they have finished execution and repeating timers and signal monitors stay active until they are explicitly cancelled. You can cancel any kind of item by calling the `dispatch_cancel_item()` function and specifying the work item or the `dispatch_cancel()` function and specifying the item function. You can also cancel an item from inside the item function by calling the `dispatch_cancel_current_item()` function. This is especially useful for repeating timers and signal monitors.
+Work items and one-shot timers stay active until after they have finished execution and repeating timers and signal monitors stay active until they are explicitly cancelled. You can cancel any kind of item by calling the `dispatch_cancel_item()` function and specifying the work item or the `dispatch_cancel()` function and specifying the item function. You can also cancel an item from inside the item function by calling `dispatch_cancel_item(dispatch_current_queue(), dispatch_current_item())`. This is especially useful for repeating timers and signal monitors.
 
 Note that canceling is cooperative: this means that the cancel function will unschedule a schedule item, but it will not unblock the item function if the item function is currently sitting in a blocking system call.
 
@@ -117,7 +118,7 @@ The main dispatch queue is a serial queue which is bound to the main virtual pro
 
 The following sample code shows how to get a main dispatch queue going:
 ```
-static void game_loop(void* ctx)
+static void game_loop(void* _Nullable ctx)
 {
    ...
 }
@@ -125,7 +126,10 @@ static void game_loop(void* ctx)
 
 int main(int argc, char *argv[])
 {
-   dispatch_repeating(dispatch_main_queue(), 0, &TIMESPEC_ZERO, &game_loop_delay, (dispatch_async_func_t)game_loop, NULL);
+   nanotime_t game_loop_delay;
+
+   nanotime_from_ms(&game_loop_delay, 140);
+   dispatch_repeating(dispatch_main_queue(), 0, &NANOTIME_ZERO, &game_loop_delay, game_loop, NULL);
    dispatch_run_main_queue();
    
    /* NOT REACHED */

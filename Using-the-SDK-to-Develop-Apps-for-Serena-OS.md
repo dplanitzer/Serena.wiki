@@ -1,4 +1,4 @@
-This page describes how to build an app for Serena OS using the SDK, put it on an ADF disk image and run it in the Serena Shell. This tutorial assumes that you have the VBCC C compiler and linker set up on your host system, Serena OS and SDK installed and that you are going to execute the build steps described below in a Windows PowerShell or macOS Terminal window.
+This page describes how to build an app for Serena OS using the SDK, put it on an ADF disk image and run it in the Serena Shell. This tutorial assumes that you have the VBCC C compiler and linker, CMake and Ninja set up on your host system, Serena OS and SDK installed and that you are going to execute the build steps described below in a Windows PowerShell or macOS Terminal window.
 
 ## SDK Overview
 
@@ -24,23 +24,26 @@ The following list points to the websites that document the relevant tools that 
 
 ## Preparing the Development Environment
 
-Please make sure that you have properly set up your development environment before using the SDK for the first time. To do this first download and install the VBCC tool chain on your Windows or macOS machine. The tool chain comes with a C compiler, 68k assembler and linker. You can find a description of how to do this [here](https://github.com/dplanitzer/Serena/wiki/Building-Serena-OS-and-SDK). Then make sure that the following two environment variables are defined and that they are accessible to the shell or Visual Studio Code instance in which you plan to use the SDK:
+Please make sure that you have properly set up your development environment before using the SDK for the first time. To do this first download and install the VBCC tool chain on your Windows or macOS machine. The tool chain comes with a C compiler, 68k assembler and linker. You also need CMake and Ninja. You can find a description of how to install all of them [here](https://github.com/dplanitzer/Serena/wiki/Building-Serena-OS-and-SDK). Then make sure that the following environment variables are defined and that they are accessible to the shell or Visual Studio Code instance in which you plan to use the SDK:
 
 * `VBCC`: this environment variable should point to the root folder of your VBCC installation
-* `SERENA_SDK`: this environment variable should point to the root folder of your Serena SDK installation
+* `PATH`: this environment variable should include the `bin` folder of your VBCC installation
+* `SERENA_SDK`: this environment variable should point to the root folder of your Serena SDK installation. You only need it if your project is not stored inside the SDK `example` folder
 
-On Windows you can use the `set` command on a Visual Studio developer command prompt to set those variables like this:
+On Windows you can use the `set` command in a command prompt window to set those variables like this:
 
 ```
 set VBCC=C:\path_to_where_you_downloaded_vbcc\vbcc
+set PATH=%VBCC%\bin;%PATH%
 set SERENA_SDK=C:\path_to_where_you_downloaded_the_sdk\serena-sdk
 ```
-Please keep in mind that you have to use the Visual Studio developer command prompt on Windows to build Serena OS, its dev tools and your Serena apps if you are not using Visual Studio Code and the Serena Workspace to build everything.
+
+Use `$env:VBCC = "..."` instead of `set` in a PowerShell window and `export VBCC=...` on macOS and Linux. You do not need a Visual Studio developer command prompt to build Serena apps.
 
 
 ## Building the 'hellodispatch' Sample App
 
-The SDK comes with sample projects that you can find in the `example` folder. One of those is `hellodispatch`. This is a small sample app that shows how to set up a main dispatch queue and how to use a repeating timer to call a function that prints a message to the console.
+The SDK comes with sample projects that you can find in the `example` folder. One of those is `snake`, a small game, and another one is `hellodispatch`. The latter is a small sample app that shows how to set up a main dispatch queue and how to use a repeating timer to call a function that prints a message to the console.
 
 Here is the code of this sample app:
 
@@ -60,19 +63,23 @@ static void print_loop(void* _Nullable ignore)
 
     if (gText[gIndex] == '\0') {
         dispatch_cancel_item(dispatch_main_queue(), dispatch_current_item());
-        exit(0);
+        exit(EXIT_SUCCESS);
     }
 }
 
 
 int main(int argc, char *argv[])
 {
-    struct timespec per_char_delay;
+    nanotime_t per_char_delay;
 
-    timespec_from_ms(&per_char_delay, 200);
+    nanotime_from_ms(&per_char_delay, 200);
     gIndex = 0;
 
-    dispatch_repeating(dispatch_main_queue(), 0, &TIMESPEC_ZERO, &per_char_delay, (dispatch_async_func_t)print_loop, NULL);
+    if (dispatch_repeating(dispatch_main_queue(), 0, &NANOTIME_ZERO, &per_char_delay, print_loop, NULL) != 0) {
+        perror("hellodispatch");
+        exit(EXIT_FAILURE);
+    }
+
     dispatch_run_main_queue();
     
     /* NOT REACHED */
@@ -88,26 +95,68 @@ The sample app exits by invoking the `exit()` function once the last character o
 
 ## Building the App
 
-You build the sample app simply by invoking `make` on the command line from inside the project folder. This step will create the `hellodispatch` executable in the same folder. You can clean the project and remove all intermediate build files by executing `make clean` from inside the project folder.
+The sample app is built with CMake and Ninja. Open a terminal window and cd into the `example/hellodispatch` folder inside the SDK. Then configure the project. You only need to do this once:
+
+```
+cmake --preset release
+```
+
+Now build the app:
+
+```
+cmake --build --preset release
+```
+
+This step will create the `hellodispatch` executable in the `build/release` folder inside the project folder. You can clean the project and remove all intermediate build files by executing `cmake --build --preset release --target clean`. Use the `debug` preset instead of `release` to build the app without optimizations and with debug information.
 
 ## Creating an ADF Disk Image
 
-The next step is to create an ADF disk image with the executable file on it. Do this by executing `make adf` from inside the project folder on the command line.
-
-The following excerpt from the make file shows how to create a new ADF disk image file, format it with Serena FS and how to copy an executable file from your host system to the ADF disk image with the help of the `diskimage` tool:
+The next step is to create an ADF disk image with the executable file on it. Do this by executing the following command from inside the project folder:
 
 ```
-$(DISKIMAGE) create adf-dd hello_disk.adf 
-$(DISKIMAGE) format sefs --label "Hello FD" hello_disk.adf 
-
-$(DISKIMAGE) push -m=rwxr-xr-x -o=1000:1000 ./hello / hello_disk.adf
+cmake --build --preset release --target adf
 ```
 
-Use the `list` command to list the contents of the disk image and to verify that the app is indeed now properly stored on the disk image:
+This creates the file `hello_disk.adf` in the `build/release` folder. The build system uses the `diskimage` tool to create a new ADF disk image file, to format it with Serena FS and to copy the executable file from your host system to the ADF disk image. These are the commands that it executes:
 
 ```
-$(DISKIMAGE) list / hello_disk.adf
+diskimage -d hello_disk.adf create --force adf-dd
+diskimage -d hello_disk.adf format sefs --label "Hello FD"
+diskimage -d hello_disk.adf push -m=rwxr-xr-x -o=1000:1000 hellodispatch /
 ```
+
+You can find the `diskimage` tool in the `bin` folder of the SDK, inside a folder that is named after your host system (e.g. `bin/x86_64-windows`). Use the `list` command to list the contents of the disk image and to verify that the app is indeed now properly stored on the disk image:
+
+```
+diskimage -d hello_disk.adf list /
+```
+
+## Creating Your Own App
+
+The easiest way to start a new app is to copy the `hellodispatch` folder and to replace the source code with your own. All `.c` files in the project folder are compiled automatically. Then update the name of the project and the following part of the `CMakeLists.txt` file:
+
+```
+project(hellodispatch LANGUAGES C)
+
+include(SerenaSdk)
+
+
+serena_add_program(hellodispatch LINK libdispatch)
+
+serena_add_disk_image(adf
+    OUTPUT hello_disk.adf
+    LABEL "Hello FD"
+    PROGRAMS hellodispatch
+)
+```
+
+* `serena_add_program` declares an app. List the SDK libraries that your app needs after `LINK`, e.g. `LINK libdispatch libflowterm`. There is no need to list `libc` since it is always linked
+* `serena_add_library` declares a static library that you can then list after `LINK`
+* `serena_add_disk_image` declares a target that creates an ADF disk image with one or more apps on it
+
+Change the `project` line to `project(myapp LANGUAGES C VASM)` if your app includes 68k assembly language files (`.s`).
+
+You can find a description of all options at the beginning of each function in the file `cmake/SerenaSdk.cmake` inside the SDK.
 
 ## Loading and Running the App
 
@@ -119,7 +168,7 @@ Once Serena OS has finished booting and the shell prompt has appeared, type in t
 disk mount --at /Volumes/FD1 /dev/fd1
 ```
 
-This step mounts the disk in floppy drive FD1 at the directory `/Volumes/FD1'. You should now be able to list the contents of the disk by typing this command at the shell prompt and by hitting enter:
+This step mounts the disk in floppy drive FD1 at the directory `/Volumes/FD1`. You should now be able to list the contents of the disk by typing this command at the shell prompt and by hitting enter:
 
 ```
 list /Volumes/FD1
