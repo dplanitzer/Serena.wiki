@@ -1,14 +1,14 @@
-Dispatch queues are a very convenient and easy to use mechanism to implement concurrency, timers and signal monitoring in your application. They allow you to focus on writing the code that should be executed and on the high-level design of how concurrency should be structured in your app rather than having to think about how to implement concurrency from scratch and safely.
+Dispatch queues are a very convenient and easy-to-use mechanism to implement concurrency, timers and signal monitoring in your application. They allow you to focus on writing the code that should be executed and on the high-level design of how concurrency should be structured in your app rather than having to think about how to implement concurrency safely and from scratch.
 
-A dispatch queue provides a FIFO work queue, it allows you to schedule one-shot and repeating timers and it is able to monitor signals on your behalf. The dispatch queue takes care of automatically acquiring virtual processors as needed and it automatically release virtual processors when they are no longer needed.
+A dispatch queue provides a FIFO work queue. It allows you to schedule one-shot and repeating timers and it is able to monitor signals on your behalf. The dispatch queue takes care of automatically acquiring virtual processors as needed and it automatically releases virtual processors when they are no longer needed.
 
-There are two kinds of dispatch queues: serial and concurrent. A serial queue is a dispatch queue which runs all work items, timers and signal monitors in a serial fashion. Meaning, at most one of these items is executing at any given time and the dispatcher will never run them in parallel. A concurrent queue on the other hand allows multiple items to run at the same time. How many items can run at the same time can be controlled with a dispatch queue API.
+There are two kinds of dispatch queues: serial and concurrent. A serial queue is a dispatch queue which runs all work items, timers and signal monitors in a serial fashion. This means that at most one of these items is executing at any given time and the dispatcher will never run them in parallel. A concurrent queue, on the other hand, allows multiple items to run at the same time. How many items can run at the same time can be controlled with a dispatch queue API.
 
-An application may set up a main dispatch queue. This is a dispatch queue that takes over the main virtual processor in a process and manages it for the rest of the processes' lifetime. You have to explicitly kick off the main dispatch queue if this is what is needed for your application.
+An application may set up a main dispatch queue. This is a dispatch queue that takes over the main virtual processor in a process and manages it for the rest of the process' lifetime. You have to explicitly kick off the main dispatch queue if this is what is needed for your application.
 
 ## Creating a Dispatch Queue
 
-You must create a dispatch queue before you can use any of the other dispatch queue APIs. You do this by filling out a `dispatch_attr_t` structure, which you then pass to the `dispatch_create()` function to create the dispatch queue. The dispatch attribute structure allows you to configure the minimum and maximum number of virtual processors the queue should manage. The queue will acquire and maintain the minimum number of virtual processors and it will acquire at most the maximum number. However it is free to relinquish any and all of the virtual processors that are above the minimum concurrency number if they are currently not needed.
+You must create a dispatch queue before you can use any of the other dispatch queue APIs. You do this by filling out a `dispatch_attr_t` structure, which you then pass to the `dispatch_create()` function to create the dispatch queue. The dispatch attribute structure allows you to configure the minimum and maximum number of virtual processors the queue should manage. The queue will acquire and maintain the minimum number of virtual processors and it will acquire at most the maximum number. However, it is free to relinquish any and all of the virtual processors that are above the minimum concurrency number if they are currently not needed.
 
 A dispatch queue belongs to a quality of service class and it has a priority. The quality of service class controls the general dispatching and scheduling behavior of the dispatch queue. The priority of a dispatch queue is with respect to its quality of service class. A higher priority will allow a queue to react faster to an incoming event compared to another queue of the same class which features a lower priority.
 
@@ -17,7 +17,7 @@ The following example code shows a simple way to create a new serial dispatch qu
 dispatch_attr_t attr = DISPATCH_ATTR_INIT_SERIAL_INTERACTIVE;    
 dispatch_t dq = dispatch_create(&attr);
 ```
-It is generically a good idea to initialize the dispatch attributes for your new queue with the help of the `DISPATCH_ATTR_INIT_SERIAL_INTERACTIVE` macro since this macro takes care of setting up all fields of the attribute structure with reasonable defaults. You can then adjust fields of the attribute structure as needed.
+It is generally a good idea to initialize the dispatch attributes for your new queue with the help of the `DISPATCH_ATTR_INIT_SERIAL_INTERACTIVE` macro since this macro takes care of setting up all fields of the attribute structure with reasonable defaults. You can then adjust fields of the attribute structure as needed.
 
 If instead of a serial dispatch queue, you want to create a concurrent dispatch queue with a certain amount of concurrency then you would use the following code instead:
 ```
@@ -104,13 +104,13 @@ item->retireFunc = (dispatch_retire_func_t)free;
 
 dispatch_item_on_signal(dq, signo, item);
 ```
-The signal monitor will stay in affect until it is cancelled. You can send a signal to a dispatch queue by taking advantage of the `dispatch_send_signal()` convenience function.
+The signal monitor will stay in effect until it is cancelled. You can send a signal to a dispatch queue by taking advantage of the `dispatch_send_signal()` convenience function.
 
 ## Canceling Work Items, Timers and Signal Monitors
 
 Work items and one-shot timers stay active until after they have finished execution and repeating timers and signal monitors stay active until they are explicitly cancelled. You can cancel any kind of item by calling the `dispatch_cancel_item()` function and specifying the work item or the `dispatch_cancel()` function and specifying the item function. You can also cancel an item from inside the item function by calling `dispatch_cancel_item(dispatch_current_queue(), dispatch_current_item())`. This is especially useful for repeating timers and signal monitors.
 
-Note that canceling is cooperative: this means that the cancel function will unschedule a schedule item, but it will not unblock the item function if the item function is currently sitting in a blocking system call.
+Note that canceling is cooperative: this means that the cancel function will unschedule a scheduled item, but it will not unblock the item function if the item function is currently sitting in a blocking system call.
 
 ## Working with the Main Dispatch Queue
 

@@ -1,8 +1,8 @@
-This page describes how to build the Serena OS build tools, the ROM and the boot disk. Note that you should build the Serena OS built tools first because they are needed to build the ROM and OS boot disk.
+This page describes how to build the Serena OS build tools, the ROM and the boot disk. Note that you should build the Serena OS build tools first because they are needed to build the ROM and OS boot disk.
 
 ## Development Environment Setup
 
-First you need to set up a development environment that is suitable for building the Serena OS specific build tools, making the ROM and boot disk image files. The instructions below are for Windows but they should work pretty much the same on Linux and macOS.
+First you need to set up a development environment that is suitable for building the Serena OS specific build tools and for making the ROM and boot disk image files. The instructions below are for Windows but they should work pretty much the same on Linux and macOS.
 
 You should install an Amiga computer emulator first. A good choice for Windows is WinUAE which you can download from [https://www.winuae.net/download](https://www.winuae.net/download). Download the WinUAE installer and run it. This will place the emulator inside the 'Program Files' directory on your boot drive.
 
@@ -12,7 +12,7 @@ Add an environment variable with the name `VBCC` to your Windows user account. T
 
 Note that you need to have Microsoft Visual Studio and the command line tools installed because the Microsoft C compiler is needed to build the Serena OS build tools on Windows.
 
-Finally install [CMake](https://cmake.org) (version 3.21 or newer) and [Ninja](https://ninja-build.org) and make sure that both are in your `PATH` environment variable. A straight-forward way to do this on Windows is by executing the following winget commands in a shell window:
+Finally install [CMake](https://cmake.org) (version 3.21 or newer) and [Ninja](https://ninja-build.org) and make sure that both are in your `PATH` environment variable. A straightforward way to do this on Windows is by executing the following winget commands in a shell window:
 
 ```
 winget install Kitware.CMake
@@ -53,7 +53,7 @@ This will build the kernel, user space libraries, commands and demos. The output
 
 Once the build has been configured you can also build the OS from inside Visual Studio Code: open the Serena workspace and select `Build` from the `Run Build Task...` menu.
 
-You can delete the `build/release` folder at any time. Just remember to configure the build again before you re-build the project. Note however that you will have to re-build the build tools too if you delete the whole `build` folder.
+You can delete the `build/release` folder at any time. Just remember to configure the build again before you re-build the project. Note, however, that you will have to re-build the build tools too if you delete the whole `build` folder.
 
 ### Debug Builds
 
@@ -91,7 +91,7 @@ These are the most important targets:
 
 ## Building the SDK
 
-The SDK is used to develop software for Serena OS. The SDK comes with all the necessary C header files, libraries and tools to create an ADF disk image, static libraries and keymaps. The SDK is set up for cross-platform development. This means that you write Serena apps on a host system like e.g. Windows and you then use the VBCC compiler tool chain and the Serena SDK to create a ADF disk image with an executable suitable for mounting and running under Serena OS on the Amiga hardware or an emulator.
+The SDK is used to develop software for Serena OS. The SDK comes with all the necessary C header files, libraries and tools to create an ADF disk image, static libraries and keymaps. The SDK is set up for cross-platform development. This means that you write Serena apps on a host system like e.g. Windows and you then use the VBCC compiler tool chain and the Serena SDK to create an ADF disk image with an executable suitable for mounting and running under Serena OS on the Amiga hardware or an emulator.
 
 You can find the documentation for the SDK tools [here](https://github.com/dplanitzer/Serena/tree/main/tools). The documentation for the VBCC compiler is available [here](http://phoenix.owl.de/vbcc/docs/vbcc.pdf), for the assembler [here](http://phoenix.owl.de/vbcc/docs/vasm.pdf) and finally for the linker [here](http://phoenix.owl.de/vbcc/docs/vlink.pdf).
 
@@ -101,13 +101,13 @@ The SDK is not part of a regular OS build. To build it, configure the OS build a
 cmake --build --preset release --target build-sdk
 ```
 
-This will place a `serena-sdk` folder inside the `build/release/product` folder which is set up for cross platform development from your host system to Serena OS. Use the `clean-sdk` target to remove just the SDK. You can also select `Build SDK` and `Clean SDK` from the `Run Build Task...` menu in Visual Studio Code.
+This will place a `serena-sdk` folder inside the `build/release/product` folder which is set up for cross-platform development from your host system to Serena OS. Use the `clean-sdk` target to remove just the SDK. You can also select `Build SDK` and `Clean SDK` from the `Run Build Task...` menu in Visual Studio Code.
 
 Note that the `serena-sdk` folder is deleted and re-created every time you build the SDK. Copy it to a different location before you start to work on your own projects inside of it.
 
 ## The Serena Visual Studio Code Workspace
 
-The Serena project comes with a pre-configured workspace for the Serena OS project. The workspace includes the kernel, all user space libraries and development tool sub-projects. You open the workspace by double clicking the `Serena.code-workspace` file.
+The Serena project comes with a pre-configured workspace for the Serena OS project. The workspace includes the kernel, all user space libraries and development tool sub-projects. You open the workspace by double-clicking the `Serena.code-workspace` file.
 
 The tasks in the workspace run the CMake commands described above with the `release` preset. You have to build the build tools and configure the OS build once in a terminal window before you can use them.
 

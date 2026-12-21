@@ -1,10 +1,10 @@
-This page describes how to build an app for Serena OS using the SDK, put it on an ADF disk image and run it in the Serena Shell. This tutorial assumes that you have the VBCC C compiler and linker, CMake and Ninja set up on your host system, Serena OS and SDK installed and that you are going to execute the build steps described below in a Windows PowerShell or macOS Terminal window.
+This page describes how to build an app for Serena OS using the SDK, put it on an ADF disk image and run it in the Serena Shell. This tutorial assumes that you have the VBCC C compiler and linker, CMake and Ninja set up on your host system, Serena OS and the SDK installed and that you are going to execute the build steps described below in a Windows PowerShell or macOS Terminal window.
 
 ## SDK Overview
 
-The SDK comes complete with all C headers, libraries and compiler configuration files that are needed to develop apps for Serena OS. The SDK is set up for cross platform development. This means that you can write your Serena OS app on a host system like Windows or macOS and that you then use the VBCC compiler tool chain and the Serena SDK to build an app that will run on Serena OS.
+The SDK comes complete with all C headers, libraries and compiler configuration files that are needed to develop apps for Serena OS. The SDK is set up for cross-platform development. This means that you can write your Serena OS app on a host system like Windows or macOS and that you then use the VBCC compiler tool chain and the Serena SDK to build an app that will run on Serena OS.
 
-Apps must be stored on an ADF disk image to be usable in Serena OS. You should use the `diskimage` tool that comes with the Serena SDK to copy your app executable file(s) and supporting files to a newly created ADF disk image. You can also use the `diskimage` tool to list the contents of an ADF directories, create and delete directories and files.
+Apps must be stored on an ADF disk image to be usable in Serena OS. You should use the `diskimage` tool that comes with the Serena SDK to copy your app executable file(s) and supporting files to a newly created ADF disk image. You can also use the `diskimage` tool to list the contents of directories on an ADF disk image and to create and delete directories and files.
 
 ## SDK Documentation
 
@@ -87,9 +87,9 @@ int main(int argc, char *argv[])
 }
 ```
 
-First it sets up a main dispatch queue and it then installs a repeating timer that calls the `print_loop` function once every 200ms to print the text `Hello Dispatch!` letter by letter to the console.
+First, it sets up a main dispatch queue and it then installs a repeating timer that calls the `print_loop` function once every 200ms to print the text `Hello Dispatch!` letter by letter to the console.
 
-A main dispatch queue is a serial dispatch queue which means that all work that you schedule on the queue is executed in a serialized fashion. Meaning, each scheduled piece of work is executed independently one after the other and work will never execute in parallel. The main dispatch queue is a convenience dispatch queue which takes control and ownership of the main virtual processor in a process. This is why the code after the `/* NOT REACHED */` comment will never execute.
+A main dispatch queue is a serial dispatch queue which means that all work that you schedule on the queue is executed in a serialized fashion. This means that each scheduled piece of work is executed independently one after the other and work will never execute in parallel. The main dispatch queue is a convenience dispatch queue which takes control and ownership of the main virtual processor in a process. This is why the code after the `/* NOT REACHED */` comment will never execute.
 
 The sample app exits by invoking the `exit()` function once the last character of the text has been printed to the console.
 
