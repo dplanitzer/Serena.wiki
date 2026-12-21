@@ -2,7 +2,7 @@
 
 This page lists the functions that Serena's libc provides, the standard that each one comes from and its implementation status. Functions are grouped by the header in which they are declared. Function-like macros are listed too.
 
-Libc implements the C99 standard library, plus selected functions from C11, C23 and POSIX. POSIX conformance is not a goal: POSIX functions are added where they make it easier to port existing software. The math headers (`<complex.h>`, `<fenv.h>`, `<float.h>`, `<math.h>` and `<tgmath.h>`) belong to libm and are not covered here. The same is true for the `<serena/...>` headers, which declare the Serena specific system APIs.
+Libc implements the C99 standard library, plus selected functions from C11, C23 and POSIX. POSIX conformance is not a goal: POSIX functions are added where they make it easier to port existing software. The math headers (`<complex.h>`, `<fenv.h>`, `<float.h>`, `<math.h>` and `<tgmath.h>`) belong to libm and are covered in [Libm Standards Conformance](https://github.com/dplanitzer/Serena/wiki/Libm-Standards-Conformance). The `<serena/...>` headers declare the Serena specific system APIs and are not covered here.
 
 **Standard** names the standard that introduced the function. C95 stands for Amendment 1 to C89. *Serena* marks functions that are not part of any standard. Functions marked with † are only declared if `_POSIX_SOURCE` is defined.
 
