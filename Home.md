@@ -18,3 +18,4 @@ Here is a list of quick links to topics that may be of interest to you to get go
 * [Running](https://github.com/dplanitzer/Serena/wiki/Running-Serena-OS) the OS
 * Working with the [Serena Shell](https://github.com/dplanitzer/Serena/wiki/The-Serena-Shell)
 * Using the [SDK](https://github.com/dplanitzer/Serena/wiki/Using-the-SDK-to-Develop-Apps-for-Serena-OS) to build an app for Serena OS
+* Which C and POSIX functions [libc](https://github.com/dplanitzer/Serena/wiki/Libc-Standards-Conformance) supports
