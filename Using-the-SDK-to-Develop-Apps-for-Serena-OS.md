@@ -41,7 +41,7 @@ set SERENA_SDK=C:\path_to_where_you_downloaded_the_sdk\serena-sdk
 Use `$env:VBCC = "..."` instead of `set` in a PowerShell window and `export VBCC=...` on macOS and Linux. You do not need a Visual Studio developer command prompt to build Serena apps.
 
 
-## Building the 'hellodispatch' Sample App
+## The 'hellodispatch' Sample Project
 
 The SDK comes with sample projects that you can find in the `example` folder. One of those is `snake`, a small game, and another one is `hellodispatch`. The latter is a small sample app that shows how to set up a main dispatch queue and how to use a repeating timer to call a function that prints a message to the console.
 
@@ -93,7 +93,7 @@ A main dispatch queue is a serial dispatch queue which means that all work that 
 
 The sample app exits by invoking the `exit()` function once the last character of the text has been printed to the console.
 
-## Building the App
+## Building 'hellodispatch'
 
 The sample app is built with CMake and Ninja. Open a terminal window and cd into the `example/hellodispatch` folder inside the SDK. Then configure the project. You only need to do this once:
 
@@ -158,7 +158,7 @@ Change the `project` line to `project(myapp LANGUAGES C VASM)` if your app inclu
 
 You can find a description of all options at the beginning of each function in the file `cmake/SerenaSdk.cmake` inside the SDK.
 
-## Loading and Running the App
+## Running the App in Serena OS
 
 Finally it's time to fire up the Amiga emulator. Open your Serena OS Amiga Emulator profile and activate the FD1 floppy disk. Configure FD1 such that it points to the `hello_disk.adf` disk image file that we created in the previous step. Then start the emulator and let Serena OS finish booting.
 
