@@ -5,6 +5,7 @@ This page lists the hardware that Serena OS supports and explains how to configu
 The following computers are supported:
 
 * Amiga 1200
+* Amiga 2000 with a 68030 or 68040 accelerator card and a 3.5" HD floppy drive installed
 * Amiga 3000
 * Amiga 4000
 * Amiga 4000T
