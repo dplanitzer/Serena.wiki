@@ -127,6 +127,16 @@ The kernel is still running, but there is no longer a shell that you could use. 
 
 Reset the computer to try again. Create a new boot disk if this happens every time.
 
+## Issues with Input Devices
+
+### Why do the wrong characters show up when I press a key?
+
+You're most likely using Serena with a non-US keyboard. Current versions of Serena assume that the keyboard has a US layout.
+
+### Why does my light pen not work when I plug it into port 2?
+
+This is a hardware limitation of the Amiga. Your light pen should work when you plug it into port 1 and port 1 is configured for light pen mode.
+
 ## Reporting a Problem
 
 See [Contributing](https://github.com/dplanitzer/Serena/blob/main/CONTRIBUTING.md) for how to report a bug. Please include a photo or screenshot that shows the complete message.
