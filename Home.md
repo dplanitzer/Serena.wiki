@@ -18,6 +18,7 @@ Here is a list of quick links to topics that may be of interest to you to get go
 * [Building](https://github.com/dplanitzer/Serena/wiki/Building-Serena-OS-and-SDK) the OS and SDK
 * Adding a command line tool or library to the OS with the [CMake build system](https://github.com/dplanitzer/Serena/wiki/Working-with-the-CMake-Build-System)
 * [Running](https://github.com/dplanitzer/Serena/wiki/Running-Serena-OS) the OS
+* [Troubleshooting](https://github.com/dplanitzer/Serena/wiki/Troubleshooting) boot issues and crashes
 * Working with the [Serena Shell](https://github.com/dplanitzer/Serena/wiki/The-Serena-Shell)
 * Using the [SDK](https://github.com/dplanitzer/Serena/wiki/Using-the-SDK-to-Develop-Apps-for-Serena-OS) to build an app for Serena OS
 * Which C and POSIX functions [libc](https://github.com/dplanitzer/Serena/wiki/Libc-Standards-Conformance) and [libm](https://github.com/dplanitzer/Serena/wiki/Libm-Standards-Conformance) support
