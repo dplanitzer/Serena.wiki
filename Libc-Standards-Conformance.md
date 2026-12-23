@@ -624,6 +624,8 @@ Functions to work with high-resolution time and duration values. These functions
 
 ### `<ext/rc.h>`
 
+A collection of efficient and atomic reference counting functions.
+
 | Function | Standard | Status | Note |
 |---|---|---|---|
 | `rc_retain` | Serena | ✅ Complete | |
@@ -631,6 +633,8 @@ Functions to work with high-resolution time and duration values. These functions
 | `rc_getcount` | Serena | ✅ Complete | For debugging only |
 
 ### `<ext/stdio.h>`
+
+Integer only versions of printf and scanf functions do not depend on the internal libc floating point support package. Using them in an application instead of the regular printf and scanf functions will yield a smaller executable.
 
 | Function | Standard | Status | Note |
 |---|---|---|---|
