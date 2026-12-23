@@ -43,7 +43,7 @@ proc_spawnres_t res;
 int r;
 
 proc_spawnattr_init(&attr);
-r = proc_spawn("foo", argv, NULL, &attr, NULL, &res);
+r = proc_spawn(NULL, "foo", argv, NULL, &attr, NULL, &res);
 proc_spawnattr_destroy(&attr);
 ```
 
@@ -66,7 +66,7 @@ proc_spawn_actions_init(&actions);
 proc_spawn_actions_share_stdio(&actions);
 proc_spawn_actions_share_fd(&actions, fd, 3);
 
-r = proc_spawn("foo", argv, NULL, &attr, &actions, &res);
+r = proc_spawn(NULL, "foo", argv, NULL, &attr, &actions, &res);
 
 proc_spawn_actions_destroy(&actions);
 proc_spawnattr_destroy(&attr);
@@ -75,6 +75,20 @@ proc_spawnattr_destroy(&attr);
 The `proc_spawn_actions_share_stdio()` function is used to share stdin, stdout and stderr with the child process and the `proc_spawn_actions_share_fd()` function is used to pass the open descriptor whose id is stored in 'fd' to the child process and to keep it open in the parent process. The 3rd argument to this function is used to specify the descriptor number under which the child process will be able to access the descriptor. It has the same effect as if the child process had executed a `fd_dup_to()` call before executing the executable file.
 
 There is also a `proc_spawn_actions_pass_fd()` call available which allows you to hand off an open descriptor to a child process and automatically close it in your process.
+
+### Spawning Relative to a Directory
+
+The first argument of `proc_spawn()` is an optional working directory override. Pass `NULL` to look up a relative executable path in the current working directory of the child process. Pass an open directory to look it up in that directory instead:
+
+```
+dir_t dir = fs_open_directory(NULL, "/Users/admin");
+
+r = proc_spawn(dir, "foo", argv, NULL, &attr, NULL, &res);
+
+dir_close(dir);
+```
+
+The directory has to be open in the parent process. It only determines where the executable file is looked up: it does not change the current working directory of the child process and it has no effect on the paths of the spawn actions. Use the `proc_spawn_actions_setcwd()` function to start the child process with a different current working directory.
 
 ## Executing an Executable Image
 
@@ -87,10 +101,12 @@ argv[0] = "foo";
 argv[1] = "--test";
 argv[2] = NULL;
 
-const int r = proc_exec(argv[0], argv, NULL);
+const int r = proc_exec(NULL, argv[0], argv, NULL);
 ```
 
-The `proc_exec()` call takes the path to the executable file, an argument vector and optionally an environment vector. Pass NULL as the environment vector if the current environment should be carried forward to the new executable image.
+The `proc_exec()` call takes an optional working directory override, the path to the executable file, an argument vector and optionally an environment vector. Pass NULL as the environment vector if the current environment should be carried forward to the new executable image.
+
+The working directory override works the same way as for `proc_spawn()`: a relative path is looked up in the given open directory or in the current working directory of the process if you pass `NULL`. The current working directory itself does not change.
 
 The current executable image is replaced in the sense that all vcpus except the calling one are relinquished, the existing address space is replaced, all open descriptors that are not marked with the `O_PERSISTEXEC` flag are closed, all existing signal routes are destroyed except the routes that point to the vcpu that is executing the `proc_exec()` call and finally the new executable file is loaded and starts executing on the calling vcpu.
 
@@ -105,3 +121,18 @@ A process will also terminate if one of its vcpus encounters a CPU exception and
 Note that contrary to POSIX systems, the child processes of a terminating process are automatically terminated by the Serena kernel. Child processes are not re-parented.
 
 A parent process can use the `proc_wait()` function to wait for the termination of a specific child process, of any child process or of a child process that belongs to a particular process group. The `proc_wait()` call returns information about the reason for the termination and additional details pertinent to the termination.
+
+Note that a blocking `proc_wait()` call relies on the `SIG_CHILD` signal to learn that the state of a child process has changed. This signal is ignored by default. You have to route it to the virtual processor that calls `proc_wait()` before you spawn the child process. Otherwise `proc_wait()` may block forever:
+
+```
+const vcpuid_t vid = vcpu_id(vcpu_self());
+proc_waitres_t ps;
+
+sig_route(SIG_ROUTE_ADD, SIG_CHILD, SIG_TARGET_VCPU, vid);
+
+if (proc_spawn(NULL, "foo", argv, NULL, &attr, NULL, &res) == 0) {
+    proc_wait(WAIT_FOR_TERMINATED, WAIT_PID, res.pid, 0, &ps);
+}
+
+sig_route(SIG_ROUTE_DEL, SIG_CHILD, SIG_TARGET_VCPU, vid);
+```
