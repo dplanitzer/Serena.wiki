@@ -634,7 +634,7 @@ A collection of efficient and atomic reference counting functions.
 
 ### `<ext/stdio.h>`
 
-Integer only versions of printf and scanf functions do not depend on the internal libc floating point support package. Using them in an application instead of the regular printf and scanf functions will yield a smaller executable.
+Integer only versions of printf and scanf functions do not depend on the internal libc floating point support package. Using them in an application in place of the regular printf and scanf functions will yield a smaller executable.
 
 | Function | Standard | Status | Note |
 |---|---|---|---|
