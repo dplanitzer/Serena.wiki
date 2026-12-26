@@ -11,7 +11,7 @@ These are the commands that you will use most often:
 | Command | What it does |
 |---|---|
 | `disk format /dev/fd1` | Erases the disk and prepares it for use with Serena |
-| `disk mount /dev/fd1 --at /Volumes/FD1` | Makes the files on the disk available in `/Volumes/FD1` |
+| `disk mount --at /Volumes/FD1 /dev/fd1` | Makes the files on the disk available in `/Volumes/FD1` |
 | `disk unmount /Volumes/FD1` | Saves all changes to the disk and disconnects it from `/Volumes/FD1` |
 | `disk info /Volumes/FD1` | Shows how big and how full the disk is |
 | `disk geometry /Volumes/FD1` | Shows how the disk is organized physically |
@@ -51,7 +51,7 @@ You can not format a disk while it is mounted. Unmount it first.
 This command mounts the disk in the second floppy drive on the directory `/Volumes/FD1`:
 
 ```
-disk mount /dev/fd1 --at /Volumes/FD1
+disk mount --at /Volumes/FD1 /dev/fd1
 ```
 
 You can now work with the disk like with any other directory. For example, this lists the files on the disk and then copies a file to it:
@@ -65,7 +65,7 @@ You can mount a disk on any other directory too, as long as the directory exists
 
 ```
 makedir /Volumes/FD2
-disk mount /dev/fd2 --at /Volumes/FD2
+disk mount --at /Volumes/FD2 /dev/fd2
 ```
 
 A write-protected disk can be mounted as well, but you can not change anything on it.
