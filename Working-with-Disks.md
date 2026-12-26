@@ -51,7 +51,7 @@ You can not format a disk while it is mounted. Unmount it first.
 This command mounts the disk in the second floppy drive on the directory `/Volumes/FD1`:
 
 ```
-disk mount /dev/fd1 --at /Volumes/FD1
+disk mount --at /Volumes/FD1 /dev/fd1
 ```
 
 You can now work with the disk like with any other directory. For example, this lists the files on the disk and then copies a file to it:
