@@ -131,7 +131,7 @@ Reset the computer to try again. Create a new boot disk if this happens every ti
 
 ### Why do the wrong characters show up when I press a key?
 
-You're most likely using Serena with a non-US keyboard. Current versions of Serena assume that the keyboard has a US layout.
+You're most likely using Serena with a non-US keyboard. Current versions of Serena assume that the keyboard has a US layout. See [Keyboard Layout](https://github.com/dplanitzer/Serena/wiki/Keyboard-Layout) for which key generates which character and how to create a keymap for your keyboard.
 
 ### Why does my light pen not work when I plug it into port 2?
 
