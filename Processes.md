@@ -17,13 +17,32 @@ Processes automatically track their resources: all memory and virtual processors
 
 ## Process Hierarchy
 
-Processes are organized in a tree and form a hierarchy. The global root of the process hierarchy is the kernel process known as 'kerneld'. This process has a single child process known as 'systemd'. 'systemd' in turn creates a new process for each login session which acts as a session leader. The session leader then creates the login shell and manages the session itself.
+Processes are organized in a tree and form a hierarchy. The global root of the process hierarchy is the kernel process known as 'kerneld'. This process has a single child process known as 'systemd'. This is the system 'systemd'. It runs for as long as the machine is up and it starts and monitors the programs that do not belong to a particular user: 'consoled', which implements the console, and 'login'.
+
+A user session is set up like this (see [Login Flow](https://github.com/dplanitzer/Serena/wiki/Login-Flow) for the details):
+
+1. The system 'systemd' starts 'login' as the leader of a new session
+2. 'login' logs the user in. It makes the user the owner of the terminal and changes its own identity from the system to the user
+3. 'login' replaces itself with a second instance of 'systemd' by executing `systemd --user=<uid>`. This is the user 'systemd'. It keeps the process id of 'login' and is thus the leader of the session
+4. The user 'systemd' starts the login shell
+
+The process hierarchy looks like this while a user is logged in:
+
+```
+kerneld
+└── systemd
+    ├── consoled
+    └── systemd --user=1000
+        └── shell
+```
+
+The session ends when the login shell exits, e.g. because the user has entered the `exit` command. The user 'systemd' exits in this case and all processes that are still running in the session are terminated. The system 'systemd' then takes the terminal back and starts 'login' again.
 
 Each process has a globally unique id that is assigned by the kernel when the process is created. A process in turn belongs to a particular session and group or may be the leader of a session or group. Sessions and groups together with specific permissions control what a process is allowed to do, to which other processes it may send signals and from which other processes it may receive signals.
 
 ## Sessions
 
-Every process belongs to a session and every session has a session leader. The session leader is a process that was created with the information that it should be a session leader. Every time a user logs in, a new session is created to manage the login. A session is identified by the id of the process that is the session leader.
+Every process belongs to a session and every session has a session leader. The session leader is a process that was created with the information that it should be a session leader. Every time a user logs in, a new session is created to manage the login. A session is identified by the id of the process that is the session leader. The leader of a login session is the user 'systemd'.
 
 The system uses sessions to control the propagation of signals. A process that belongs to a session A can not send a signal to a process that belongs to session B. Also, while it is possible to broadcast a signal to every member of the session to which the sending process belongs, it is not possible to broadcast a signal to every process in the system. Signal send and receive operations are always scoped to the session to which a process belongs.
 

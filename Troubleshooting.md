@@ -5,10 +5,10 @@ This page explains what you may see on the screen when Serena OS fails to boot o
 | [Yellow screen](#why-is-the-screen-yellow) | The CPU is not supported |
 | [Light blue screen without any text](#why-is-the-screen-light-blue) | The kernel hit a fatal error early in the boot process |
 | [Floppy disk icon](#why-does-serena-show-a-floppy-disk-icon) | Serena is waiting for a bootable floppy disk |
-| [Serena logo that never goes away](#why-does-serena-get-stuck-at-the-logo) | The login program could not be started |
+| [Serena logo that never goes away](#why-does-serena-get-stuck-at-the-logo) | The console got stuck while starting up |
 | [Text that starts with "Exception"](#what-does-the-exception-screen-mean) | The kernel crashed because of a CPU exception |
+| ["Fatal Error: systemd terminated"](#what-does-systemd-terminated-mean) | The system could not start the console or log in a user |
 | [Text that contains "Fatal Error", "Abort" or "assertion"](#what-do-fatal-error-abort-and-assertion-mean) | The kernel detected an internal error and stopped |
-| ["Halting..."](#why-does-serena-print-halting) | The shell or the login program failed |
 
 You have to reset the computer to try again in all of these cases, except when Serena shows the floppy disk icon.
 
@@ -47,15 +47,15 @@ Serena does not try the same disk again if it failed to boot from it. Remove the
 
 ### Why does Serena get stuck at the logo?
 
-Serena shows its logo while it loads `systemd` and the login program from the boot disk. This may take a while if you boot from a real floppy disk.
+Serena shows its logo while it loads `systemd` and `consoled`, the program that implements the console, from the boot disk. This may take a while if you boot from a real floppy disk.
 
-If the logo is still there after the floppy disk drive has stopped, then the login program most likely could not be started. No error message appears because the login program is what turns the console on. Try a freshly created boot disk.
+If the logo is still there after the floppy disk drive has stopped, then `consoled` most likely got stuck before it was able to take over the display. Serena normally notices if `consoled` can not be started or if it terminates, and shows a [fatal error message](#what-does-systemd-terminated-mean) instead. Try a freshly created boot disk.
 
 ## Crashes
 
 The following messages are printed to the console. They appear below the text that is already on the screen and use the regular console colors. The kernel halts the machine after it has printed the message.
 
-The kernel only halts the machine if the kernel itself fails or if the hardware appears to be faulty. A program that crashes does not bring down the system. The kernel just terminates the process. See [Exceptions](https://github.com/dplanitzer/Serena/wiki/Exceptions) to learn how a program can handle exceptions.
+The kernel only halts the machine if the kernel itself fails, if the hardware appears to be faulty or if the system `systemd` terminates. Any other program that crashes does not bring down the system. The kernel just terminates the process. See [Exceptions](https://github.com/dplanitzer/Serena/wiki/Exceptions) to learn how a program can handle exceptions.
 
 ### What does the exception screen mean?
 
@@ -121,11 +121,38 @@ The kernel detected that something is wrong and stopped to prevent further damag
 
 Some messages also include the name of the source file. `<error>` is one of the error codes in [_errno.h](https://github.com/dplanitzer/Serena/blob/main/kern/h/kpi/_errno.h). For example, 1 is `ENOMEM` (out of memory) and 14 is `EIO` (I/O error).
 
-### Why does Serena print "Halting..."?
+### What does "systemd terminated" mean?
 
-The kernel is still running, but there is no longer a shell that you could use. This happens if the shell can not be started, or if it terminates with an error twice in a row. It also happens if the login program terminates repeatedly. The line above "Halting..." shows the reason.
+`systemd` is the first program that the kernel starts. It starts the console and the login program and restarts them if they fail. It gives up if this doesn't help, and the kernel then halts the machine because the system is no longer usable. The message looks like this:
+
+```
+Fatal Error: systemd terminated: exit code 8
+
+login: /System/Commands/systemd: No such file or directory
+systemd: login session failed
+systemd: login sessions failed repeatedly
+```
+
+The lines below the first one are the end of the kernel log. They usually tell you what went wrong. The exit code tells you why `systemd` gave up:
+
+| Exit code | Meaning |
+|---|---|
+| 1 | Unable to mount `/dev` |
+| 2 | Unable to mount `/tty` |
+| 3 | Unable to set up the notifications about terminated programs |
+| 4 | Unable to create the terminal for the console |
+| 5 | Unable to start `consoled` |
+| 6 | `consoled` terminated 3 times in a row shortly after it was started |
+| 7 | Unable to start the login program |
+| 8 | 5 login sessions in a row failed within 10 seconds each. E.g. because the shell could not be started |
+| 9 | Unable to wait for `consoled` and the login program |
+| 10 | Unable to open the kernel log |
+
+The message says `signal` or `exception` instead of `exit code` if `systemd` did not exit on its own.
 
 Reset the computer to try again. Create a new boot disk if this happens every time.
+
+Leaving the shell with the `exit` command is not a failure. It ends your session and Serena logs you in again.
 
 ## Issues with Input Devices
 
