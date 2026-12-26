@@ -65,7 +65,7 @@ You can mount a disk on any other directory too, as long as the directory exists
 
 ```
 makedir /Volumes/FD2
-disk mount /dev/fd2 --at /Volumes/FD2
+disk mount --at /Volumes/FD2 /dev/fd2
 ```
 
 A write-protected disk can be mounted as well, but you can not change anything on it.
