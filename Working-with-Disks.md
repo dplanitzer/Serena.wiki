@@ -11,7 +11,7 @@ These are the commands that you will use most often:
 | Command | What it does |
 |---|---|
 | `disk format /dev/fd1` | Erases the disk and prepares it for use with Serena |
-| `disk mount /dev/fd1 --at /Volumes/FD1` | Makes the files on the disk available in `/Volumes/FD1` |
+| `disk mount --at /Volumes/FD1 /dev/fd1` | Makes the files on the disk available in `/Volumes/FD1` |
 | `disk unmount /Volumes/FD1` | Saves all changes to the disk and disconnects it from `/Volumes/FD1` |
 | `disk info /Volumes/FD1` | Shows how big and how full the disk is |
 | `disk geometry /Volumes/FD1` | Shows how the disk is organized physically |
